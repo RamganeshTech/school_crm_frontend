@@ -499,7 +499,12 @@ export const accountantMenu: MenuItem[] = [
                 icon: "fas fa-cash-register"
             }
         ]
-    }
+    },
+     {
+        name: "App Download",
+        path: "/dashboard/download-app-section",
+        icon: "fa-solid fa-display"
+    },
 
     // { name: 'Fee Config', path: "/dashboard/fee-configuration", icon: 'fas fa-coins-settings' },
 

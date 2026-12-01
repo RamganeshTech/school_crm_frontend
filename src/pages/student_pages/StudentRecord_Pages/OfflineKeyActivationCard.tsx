@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useActivateUnlockCode } from '../../../api_services/student_api/studentRecordApi'; // Adjust path
+import { useActivateUnlockCode , useManualActivateModulesOnline } from '../../../api_services/student_api/studentRecordApi'; // Adjust path
 import { toast } from '../../../shared/ui/ToastContext';
 import { AVAILABLE_MODULES } from '../../../constants/constants';
 import { Button } from '../../../shared/ui/Button';
@@ -9,6 +9,7 @@ interface OfflineActivationModalProps {
     isOpen: boolean;
     onClose: () => void;
     studentId: string;
+     academicYear: string;
     unlockedModules?: string[];
     // --- New Audit Props ---
     lastActivationCode?: string | null;
@@ -20,13 +21,20 @@ export default function OfflineKeyActivationCard({
     isOpen,
     onClose,
     studentId,
+    academicYear,
     unlockedModules = [],
     lastActivationCode,
     lastActivationCodeGeneratedAt,
     lastActivatedBy
 }: OfflineActivationModalProps) {
-    const [activationCode, setActivationCode] = useState('');
+    // const [activationCode, setActivationCode] = useState('');
+    // const activateMutation = useActivateUnlockCode();
+
+     const [activationCode, setActivationCode] = useState('');
+    const [showManualPanel, setShowManualPanel] = useState(false);
+    const [selectedModules, setSelectedModules] = useState<string[]>([]);
     const activateMutation = useActivateUnlockCode();
+    const manualActivateMutation = useManualActivateModulesOnline();
 
     if (!isOpen) return null;
 
@@ -50,6 +58,29 @@ export default function OfflineKeyActivationCard({
             toast.error(error.message || "Failed to activate modules.");
         }
     };
+
+        const toggleModuleSelection = (value: string) => {
+        setSelectedModules(prev =>
+            prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]
+        );
+    };
+
+    const handleManualActivate = async () => {
+        if (selectedModules.length === 0) {
+            toast.error("Select at least one module to unlock.");
+            return;
+        }
+        try {
+            await manualActivateMutation.mutateAsync({ studentId, academicYear, modules: selectedModules });
+            toast.success("Modules activated successfully!");
+            setSelectedModules([]);
+            setShowManualPanel(false);
+            onClose();
+        } catch (error: any) {
+            toast.error(error.message || "Failed to activate modules.");
+        }
+    };
+
 
     // Helper to format the audit date nicely
     const formatDateTime = (dateVal?: string | Date | null) => {
@@ -75,7 +106,7 @@ export default function OfflineKeyActivationCard({
                             <h3 className="font-bold text-foreground text-lg">Offline Activation</h3>
                             <p className="text-xs text-muted mt-0.5">Unlock desktop features for this student.</p>
                         </div>
-                    </div>
+                    {/* </div>
                     <button
                         onClick={onClose}
                         disabled={activateMutation.isPending}
@@ -83,6 +114,29 @@ export default function OfflineKeyActivationCard({
                     >
                         <i className="fas fa-times"></i>
                     </button>
+                </div> */}
+
+
+ </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <Button
+                            type="button"
+                            onClick={() => setShowManualPanel(prev => !prev)}
+                            disabled={activateMutation.isPending || manualActivateMutation.isPending}
+                            // className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-colors
+                            //     ${showManualPanel ? 'bg-primary text-white border-primary' : 'bg-background text-muted border-border hover:border-primary/50 hover:text-primary'}`}
+                        >
+                            <i className="fas fa-unlock-alt mr-1.5"></i>
+                            Unlock Manually
+                        </Button>
+                        <button
+                            onClick={onClose}
+                            disabled={activateMutation.isPending || manualActivateMutation.isPending}
+                            className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:bg-border/50 hover:text-foreground transition-colors"
+                        >
+                            <i className="fas fa-times"></i>
+                        </button>
+                    </div>
                 </div>
 
                 {/* Body (Scrollable if content gets too tall) */}
@@ -121,10 +175,46 @@ export default function OfflineKeyActivationCard({
                         </div>
                     </div>
 
+                     {showManualPanel && (
+                        <div className="bg-background p-4 rounded-xl border border-primary/30 space-y-3 animate-in fade-in slide-in-from-top-1 duration-150">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold text-primary uppercase tracking-wider">Select Modules to Unlock</span>
+                                <InfoTooltip description="Manually grant access without an activation code" />
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {AVAILABLE_MODULES.map(mod => {
+                                    const isAlreadyUnlocked = unlockedModules.includes(mod.value);
+                                    const isSelected = selectedModules.includes(mod.value);
+                                    return (
+                                        <button
+                                            key={mod.value}
+                                            type="button"
+                                            disabled={isAlreadyUnlocked || manualActivateMutation.isPending}
+                                            onClick={() => toggleModuleSelection(mod.value)}
+                                            className={`px-3 cursor-pointer py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wide border transition-all
+                                                ${isAlreadyUnlocked ? 'bg-border/30 text-muted border-border cursor-not-allowed opacity-60'
+                                                    : isSelected ? 'bg-primary text-white border-primary shadow-sm'
+                                                        : 'bg-surface text-foreground border-border hover:border-primary/50'}`}
+                                        >
+                                            {isAlreadyUnlocked && <i className="fas fa-check mr-1.5 text-[9px]"></i>}
+                                            {mod.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <div className="flex justify-end pt-1">
+                                <Button type="button" variant="primary" onClick={handleManualActivate} isLoading={manualActivateMutation.isPending} leftIcon="fas fa-unlock">
+                                    Save & Activate
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+
                     {/* 🌟 NEW: Audit Trail / Last Activation Info */}
                     {lastActivationCode && (
                         <div className="bg-background p-4 rounded-xl border border-border flex flex-col gap-3">
-                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider block flex items-center gap-1.5">
+                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider  flex items-center gap-1.5">
                                 <i className="fas fa-history"></i> Last Activation Record
                             </span>
 

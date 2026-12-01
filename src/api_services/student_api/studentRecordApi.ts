@@ -897,3 +897,54 @@ export const useSyncUnlockedModulesOnline = () => {
     },
   });
 };
+
+
+export interface ManualActivateModulesParams {
+  studentId: string;
+  academicYear: string;
+  modules: string[];
+}
+
+export const useManualActivateModulesOnline = () => {
+  const { currentRole } = useAuthData();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: ManualActivateModulesParams) => {
+      try {
+        // Enforce the same roles configured in multiRoleAuth
+        checkPermission(currentRole, [
+          "correspondent",
+          "administrator",
+          "accountant",
+          "principal",
+          "viceprincipal",
+        ]);
+
+        const { data } = await Api.put(
+          `/api/studentrecord/v1/manual/activate-modules/online`,
+          {
+            studentId: payload.studentId,
+            academicYear: payload.academicYear,
+            modules: payload.modules,
+          }
+        );
+
+        if (data.ok) {
+          return data;
+        } else {
+          throw new Error(data.message || "Failed to manually activate modules.");
+        }
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message ||
+          error.message ||
+          "An unexpected error occurred while activating modules.";
+        throw new Error(errorMessage);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["studentRecords", "detail"] });
+    },
+  });
+};

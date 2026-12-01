@@ -942,6 +942,7 @@ export default function StudentRecordSingle() {
 
             <OfflineKeyActivationCard
                 isOpen={isActivationModalOpen}
+                academicYear={selectedAcademicYear}
                 onClose={() => setIsActivationModalOpen(false)}
                 studentId={studentId}
                 unlockedModules={record?.unlockedModules || []}
