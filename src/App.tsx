@@ -197,6 +197,8 @@ function App() {
                   <Route path="profile" element={<UserProfile />} />
                   <Route path="student/main-profile/:id" element={<StudentSingle />} >
                     <Route path="fee-transaction" element={<FeeTransactionMain />} />
+                    <Route path="pending-update" element={<StudentProfileUpdateMain />} />
+
                   </Route>
                   <Route path="student/record-profile/:studentId" element={<StudentRecordSingle />} />
 
@@ -217,7 +219,7 @@ function App() {
                   <Route path="student/attendance/:studentId" element={
                     <StudentModuleGuard moduleKey="attendance"><AttendanceSingleStudent /></StudentModuleGuard>
                     // <AttendanceSingleStudent />
-                  } />]
+                  } />
 
                   <Route path="student/pending-task" element={<PendingTaskListMain />} />
                   <Route path="student/notifications" element={<NotificationMain />} />
@@ -236,7 +238,7 @@ function App() {
                   <Route path="student/markreport/:id" element={
                     // <MarkReportConfig />
                     <StudentModuleGuard moduleKey="marks"><MarkReportConfig /></StudentModuleGuard>
-                    } />
+                  } />
 
 
                   {/* </Route> */}

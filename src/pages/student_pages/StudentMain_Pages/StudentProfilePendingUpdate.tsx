@@ -22,68 +22,6 @@ export const StudentProfilePendingUpdate: React.FC<Props> = ({ studentId }) => {
     const { data: requests, isLoading, isError } = useGetPendingRequestsForStudent(studentId);
 
 
-    // const isLoading = false;
-    // const isError = false;
-    // const requests = [
-    //     {
-    //         _id: "req_001",
-    //         studentId: studentId,
-    //         status: "pending",
-    //         createdAt: "2026-05-28T10:30:00.000Z",
-    //         changes: {
-    //             fatherName: "Rajesh Kumar Sharma",
-    //             mobileNumber: "9876543210"
-    //         },
-    //         previousValues: {
-    //             fatherName: "Rajesh Sharma",
-    //             mobileNumber: "9876543200"
-    //         },
-    //         section: {
-    //             fatherName: "mandatory",
-    //             mobileNumber: "mandatory"
-    //         }
-    //     },
-    //     {
-    //         _id: "req_002",
-    //         studentId: studentId,
-    //         status: "pending",
-    //         createdAt: "2026-05-27T14:15:00.000Z",
-    //         changes: {
-    //             bloodGroup: "O+",
-    //             address: "123, New Anna Nagar, Madurai, Tamil Nadu 625020"
-    //         },
-    //         previousValues: {
-    //             bloodGroup: "", // Testing how the UI handles empty old values
-    //             address: "12, Anna Nagar, Madurai"
-    //         },
-    //         section: {
-    //             bloodGroup: "mandatory",
-    //             address: "mandatory"
-    //         }
-    //     },
-    //     {
-    //         _id: "req_003",
-    //         studentId: studentId,
-    //         status: "pending",
-    //         createdAt: "2026-05-26T09:00:00.000Z",
-    //         changes: {
-    //             heightInCm: "145",
-    //             weightInKg: "42",
-    //             participatedInActivities: "State Level Chess Tournament"
-    //         },
-    //         previousValues: {
-    //             heightInCm: "140",
-    //             weightInKg: "39",
-    //             participatedInActivities: "None"
-    //         },
-    //         section: {
-    //             heightInCm: "nonMandatory",
-    //             weightInKg: "nonMandatory",
-    //             participatedInActivities: "nonMandatory"
-    //         }
-    //     }
-    // ];
-
     const reviewMutation = useReviewProfileUpdateRequest();
 
     // Local state to track review notes for specific requests

@@ -2,24 +2,6 @@ import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tansta
 import { useAuthData } from '../../hooks/useAuthData';
 import { checkPermission } from '../../utils/utils';
 import { Api } from '../../lib/api';
-// Assuming you have a configured axios instance and an auth hook
-// import api from '@/utils/api'; 
-// import { useAuth } from '@/hooks/useAuth'; // Replace with your actual auth hook
-
-// --- ROLE DEFINITIONS based on your backend ---
-// const ROLES = {
-//   CREATE: ["correspondent", "administrator", "accountant"],
-//   UPDATE: ["correspondent", "administrator", "accountant", "parent"],
-//   DELETE: ["correspondent"],
-//   READ: ["correspondent", "administrator", "principal", "viceprincipal", "accountant", "teacher", "parent"],
-//   ASSIGN_REMOVE: ["correspondent", "administrator"],
-// };
-
-
-// import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-// import Api from '@/utils/Api'; // Adjust path as needed
-// import { useAuthData } from '@/hooks/useAuthData'; // Adjust path as needed
-// import { checkPermission } from '@/utils/checkPermission'; // Adjust path as needed
 
 // ==========================================
 // TYPES & INTERFACES
@@ -403,6 +385,37 @@ export const useRemoveStudentFromParent = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students'] });
+    },
+  });
+};
+
+
+// ==========================================
+// ASSIGN BUS TO STUDENT
+// ==========================================
+export const useAssignBus = () => {
+  const queryClient = useQueryClient();
+  const { currentRole } = useAuthData();
+
+  return useMutation<ApiResponse, Error, { studentId: string; busId: string }>({
+    mutationFn: async ({ studentId, busId }) => {
+      try {
+        checkPermission(currentRole, ["correspondent", "administrator", "accountant"]);
+
+        const { data } = await Api.patch<ApiResponse>(`/api/student/v1/${studentId}/assign-bus`, { busId });
+
+        if (data.ok) {
+          return data;
+        } else {
+          throw new Error(data.message || 'Failed to assign bus');
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(errorMessage);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['students', 'list'] });
     },
   });
 };

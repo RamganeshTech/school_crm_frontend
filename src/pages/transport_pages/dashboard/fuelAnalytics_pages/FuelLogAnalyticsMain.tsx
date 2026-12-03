@@ -95,30 +95,30 @@ export default function FuelLogAnalyticsMain({ schoolId }: { schoolId: string })
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <KPICard icon="fas fa-rupee-sign" title="Total Spent" value={`₹${analytics?.summary?.totalAmountSpent?.toLocaleString('en-IN') || 0}`} colorClass="text-emerald-600 dark:text-emerald-400" bgClass="bg-emerald-100 dark:bg-emerald-500/10" />
                 <KPICard icon="fas fa-gas-pump" title="Total Fuel" value={`${analytics?.summary?.totalFuelQuantity?.toFixed(1) || 0} L`} colorClass="text-indigo-600 dark:text-indigo-400" bgClass="bg-indigo-100 dark:bg-indigo-500/10" />
-                <KPICard 
-                    icon="fas fa-calendar-day" 
-                    title="Avg Daily Cost" 
-                    value={`₹${analytics?.summary?.avgDailyCost?.toLocaleString('en-IN') || 0}`} 
-                    colorClass="text-rose-600 dark:text-rose-400" 
-                    bgClass="bg-rose-100 dark:bg-rose-500/10" 
+                <KPICard
+                    icon="fas fa-calendar-day"
+                    title="Avg Daily Cost"
+                    value={`₹${analytics?.summary?.avgDailyCost?.toLocaleString('en-IN') || 0}`}
+                    colorClass="text-rose-600 dark:text-rose-400"
+                    bgClass="bg-rose-100 dark:bg-rose-500/10"
                 />
-                
+
                 {/* 4. DYNAMIC: Projected Spend (if month) OR Daily Consumption (if other) */}
                 {analytics?.summary?.projectedMonthEndCost ? (
-                    <KPICard 
-                        icon="fas fa-chart-line" 
-                        title="Projected Month Spend" 
-                        value={`₹${analytics?.summary?.projectedMonthEndCost?.toLocaleString('en-IN') || 0}`} 
-                        colorClass="text-amber-600 dark:text-amber-400" 
-                        bgClass="bg-amber-100 dark:bg-amber-500/10" 
+                    <KPICard
+                        icon="fas fa-chart-line"
+                        title="Projected Month Spend"
+                        value={`₹${analytics?.summary?.projectedMonthEndCost?.toLocaleString('en-IN') || 0}`}
+                        colorClass="text-amber-600 dark:text-amber-400"
+                        bgClass="bg-amber-100 dark:bg-amber-500/10"
                     />
                 ) : (
-                    <KPICard 
-                        icon="fas fa-tachometer-alt" 
-                        title="Avg Daily Consumption" 
-                        value={`${analytics?.summary?.avgDailyConsumption?.toLocaleString('en-IN') || 0} L`} 
-                        colorClass="text-amber-600 dark:text-amber-400" 
-                        bgClass="bg-amber-100 dark:bg-amber-500/10" 
+                    <KPICard
+                        icon="fas fa-tachometer-alt"
+                        title="Avg Daily Consumption"
+                        value={`${analytics?.summary?.avgDailyConsumption?.toLocaleString('en-IN') || 0} L`}
+                        colorClass="text-amber-600 dark:text-amber-400"
+                        bgClass="bg-amber-100 dark:bg-amber-500/10"
                     />
                 )}
             </div>
@@ -411,7 +411,8 @@ function StationWiseList({ data }: { data: any[] }) {
 
 function EmptyChartState() {
     return (
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-background/50 rounded-xl backdrop-blur-sm">
+        // <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-background/50 rounded-xl backdrop-blur-sm">
+        <div className="w-full h-full flex flex-col items-center justify-center text-center bg-background/50 rounded-xl">
             <i className="fas fa-folder-open text-muted text-3xl mb-3 opacity-40"></i>
             <p className="text-sm font-bold text-muted">Awaiting fuel data for this period.</p>
         </div>

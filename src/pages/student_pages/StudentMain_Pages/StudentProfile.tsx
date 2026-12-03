@@ -14,6 +14,7 @@ import StudentFeeInfo from './StudentFeeInfo';
 import AdmissionFormCompo, { type AdmissionFormData } from '../../school/Admission_Pages/AdmissionFormCompo';
 import { useUpdateAdmissionFormDetails } from '../../../api_services/schoolConfig_api/admissionFormApi';
 import AttendanceAnalyticsCompo from '../../attendance/components/singlePerson_analytics/AttendanceAnalyticsCompo';
+import StudentBusTab from './StudentBusTab';
 
 // ==========================================
 // 1. EXACT TYPES (Mapped from Backend Schema)
@@ -229,7 +230,7 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
     const { schoolId } = useAuthData()
 
 
-    const { isParent, isAdmin, isCorrespondent, isPrincipal, isAccountant , isTeacher} = useRoleCheck()
+    const { isParent, isAdmin, isCorrespondent, isPrincipal, isAccountant, isTeacher } = useRoleCheck()
     const canEdit = isAdmin || isCorrespondent || isParent || isAccountant || isTeacher || isPrincipal
     const canDeleteDocument = isAdmin || isCorrespondent || isAccountant || isTeacher || isPrincipal
     const canEditPendingRequest = isParent || isAdmin || isCorrespondent || isPrincipal
@@ -243,7 +244,7 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
     const student = rawData as StudentData | undefined;
 
     // --- State ---
-    const [activeTab, setActiveTab] = useState<'mandatory' | 'nonMandatory' | "documents" | "feeInfo" | "admissionForm" | "attendance">('mandatory');
+    const [activeTab, setActiveTab] = useState<'mandatory' | 'nonMandatory' | "documents" | "feeInfo" | "admissionForm" | "attendance" | "bus">('mandatory');
     const [isEditing, setIsEditing] = useState<boolean>(false);
 
 
@@ -296,7 +297,7 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
         }
     };
 
-   
+
     const [selectedFiles, setSelectedFiles] = useState<File[]>([])
 
     const uploadFilesMutation = useUploadStudentFiles();
@@ -644,26 +645,26 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
             <div className="shrink-0 flex border-b border-border bg-background/20 px-4">
                 <button
                     onClick={() => setActiveTab('mandatory')}
-                    className={`px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'mandatory' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'}`}
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'mandatory' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'}`}
                 >
                     Mandatory Info
                 </button>
                 <button
                     onClick={() => setActiveTab('nonMandatory')}
-                    className={`px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'nonMandatory' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'}`}
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'nonMandatory' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'}`}
                 >
                     Non-Mandatory Info
                 </button>
                 <button
                     onClick={() => setActiveTab('documents')}
-                    className={`px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap ${activeTab === 'documents' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'}`}
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap ${activeTab === 'documents' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'}`}
                 >
                     <i className="fas fa-folder-open mr-2"></i> Documents
                 </button>
 
                 {canShowOtherDetails && <button
                     onClick={() => setActiveTab('feeInfo')}
-                    className={`px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'feeInfo' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'feeInfo' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
                         }`}
                 >
                     <i className="fas fa-wallet mr-2"></i> Fee Info
@@ -671,7 +672,7 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
 
                 <button
                     onClick={() => setActiveTab('admissionForm')}
-                    className={`px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'admissionForm' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'admissionForm' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
                         }`}
                 >
                     <i className="fas fa-user-graduate mr-2"></i> Admission Form
@@ -679,10 +680,19 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
 
                 <button
                     onClick={() => setActiveTab('attendance')}
-                    className={`px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'attendance' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'attendance' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
                         }`}
                 >
                     <i className="fas fa-book-open mr-2"></i> Attendance
+                </button>
+                <button
+                    onClick={() => setActiveTab('bus')}
+                    className={`px-5 cursor-pointer py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${activeTab === 'bus' ? 'text-primary border-primary' : 'text-muted border-transparent hover:text-foreground'
+                        }`}
+                >
+                    {/* <i className="fas fa-book-open mr-2"></i> Bus */}
+                    <i className="fas fa-bus mr-2"></i> Bus
+
                 </button>
             </div>
 
@@ -1032,6 +1042,16 @@ export default function StudentProfile({ studentId }: { studentId: string | unde
                 {activeTab === 'attendance' && (
                     <AttendanceAnalyticsCompo studentId={studentId!} />
                 )}
+
+                {activeTab === 'bus' && (
+                    <StudentBusTab
+                        studentId={studentId!}
+                        schoolId={student.schoolId}
+                        currentBusId={(student as any).busId}
+                        isParent={isParent}
+                    />
+                )}
+
 
 
             </div>
