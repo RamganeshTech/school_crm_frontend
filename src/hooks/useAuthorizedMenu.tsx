@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAuthData } from './useAuthData'; // Adjust path
-import { principalMenu, accountantMenu, teacherMenu, getParentMenu, getParentInitialMenu, vicePrincipalMenu, baseManagementMenu } from '../constants/constants';
+import { principalMenu, accountantMenu, teacherMenu, getParentMenu, getParentInitialMenu, vicePrincipalMenu, baseManagementMenu, driverMenu } from '../constants/constants';
 import { useCurrentStudent } from './useCurrentStudent';
 import { useGetSchoolById } from '../api_services/schoolConfig_api/schoolapi';
 
@@ -49,6 +49,9 @@ export const useAuthorizedMenu = () => {
         }
         else if (currentRole === "accountant") {
             menu = [...accountantMenu];
+        }
+         else if (currentRole === "driver") {
+            return [...driverMenu];
         }
         else {
             menu = [...principalMenu];

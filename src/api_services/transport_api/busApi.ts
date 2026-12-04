@@ -129,7 +129,7 @@ export const useGetBusDropDown = (params: { schoolId: string }) => {
         queryKey: ['buses', "dropdown"],
         queryFn: async () => {
             try {
-                checkPermission(currentRole, ["administrator", "correspondent"]);
+                checkPermission(currentRole, ["administrator", "correspondent", "driver"]);
 
                 const { data } = await Api.get(`/api/transport/bus/dropdown/${params.schoolId}`);
 

@@ -8,12 +8,13 @@ import { SearchSelect } from '../../shared/ui/SearchSelect';
 import { toast } from '../../shared/ui/ToastContext';
 
 // Import your Auth/User hooks (Adjust names if they differ in your authApi)
-import { useAssignRole, useGetSingleUser, useUpdateProfileImage, useUpdateUser } from '../../api_services/auth_api/authApi';
+import { useAssignRole, useGetSingleUser, useUpdateDriverBusId, useUpdateProfileImage, useUpdateUser } from '../../api_services/auth_api/authApi';
 import { AUTH_CHECK_ROLES, type ValidUserRole } from '../../constants/constants';
 import {
     useGetEmployeeProfileByUserId,
 } from '../../api_services/auth_api/employeeProfileApi';
 import { EMPLOYEE_PROFILE_TABS, UserProfileComponents } from './user_components/UserProfileComponentsGroup';
+import { useGetBusDropDown } from '../../api_services/transport_api/busApi';
 
 
 // type TabType = 'profile' | 'details' | 'documents';
@@ -50,13 +51,20 @@ export default function UserSingle() {
 
     const { mutateAsync: updateUser, isPending: isUserUpdating } = useUpdateUser();
     const { mutateAsync: assignRole, } = useAssignRole(); // Add this line
+    const { mutateAsync: updateDriverBusId } = useUpdateDriverBusId();
+    const { data: buses } = useGetBusDropDown({ schoolId: schoolId! });
+
+    const busOptions = (buses || [])
+        .filter((bus: any) => bus && bus._id)
+        .map((bus: any) => ({ label: bus.registrationNo || 'Unnamed Bus', value: bus._id }));
 
     // Sync User Account Data
     useEffect(() => {
         if (userDetails) {
             setUserFormData({
                 userName: userDetails.userName || '', email: userDetails.email || '',
-                phoneNo: userDetails.phoneNo || '', role: userDetails.role || ''
+                phoneNo: userDetails.phoneNo || '', role: userDetails.role || '',
+                busId: userDetails.busId || ''
             });
         }
     }, [userDetails]);
@@ -86,6 +94,13 @@ export default function UserSingle() {
                     newRole: userFormData.role
                 });
                 // roleUpdated = true;
+            }
+
+            if (userFormData.role === 'driver' && userFormData.busId && userFormData.busId !== userDetails.busId) {
+                await updateDriverBusId({
+                    userId: userId!,
+                    data: { busId: userFormData.busId }
+                });
             }
 
             // 🌟 3. Update the Basic Info (Exclude role from this payload)
@@ -119,12 +134,13 @@ export default function UserSingle() {
     const handleCancelUserEdit = () => {
         setUserFormData({
             userName: userDetails?.userName || '', email: userDetails?.email || '',
-            phoneNo: userDetails?.phoneNo || '', role: userDetails?.role || ''
+            phoneNo: userDetails?.phoneNo || '', role: userDetails?.role || '',
+            busId: userDetails?.busId || ''
         });
         setIsEditingUser(false);
     };
 
-// 📸 Image Upload Handler
+    // 📸 Image Upload Handler
     const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -134,7 +150,7 @@ export default function UserSingle() {
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) { 
+        if (file.size > 5 * 1024 * 1024) {
             toast.error("Image size should be less than 5MB");
             return;
         }
@@ -172,24 +188,7 @@ export default function UserSingle() {
                     <i className="fas fa-arrow-left"></i>
                 </button>
 
-                {/* <div
-                    className={`w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 xl:w-36 xl:h-36 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden shrink-0 shadow-sm ${profileImgUrl ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''
-                        }`}
-                    title={profileImgUrl ? "Click to view image" : ""}
-                >
-                    {profileImgUrl ? (
-                        <img
-                            src={profileImgUrl}
-                            alt={userDetails.userName}
-                            onClick={() => setIsImageModalOpen(true)}
-                            className="w-full h-full object-cover"
-                        />
-                    ) : (
-                        <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary">
-                            {userDetails.userName?.charAt(0)?.toUpperCase()}
-                        </span>
-                    )}
-                </div> */}
+
 
                 <div className="relative shrink-0">
                     <div
@@ -288,6 +287,15 @@ export default function UserSingle() {
                                 <SearchSelect label="System Role" options={roleOptions} value={userFormData.role} onChange={(opt) => setUserFormData({ ...userFormData, role: opt.value as ValidUserRole })} isClearable={false} />
                                 <Input label="Email Address" type="email" value={userFormData.email} onChange={(e) => setUserFormData({ ...userFormData, email: e.target.value })} />
                                 <Input label="Phone Number" type="tel" maxLength={10} value={userFormData.phoneNo} onChange={(e) => setUserFormData({ ...userFormData, phoneNo: e.target.value.replace(/\D/g, '') })} />
+                                {userFormData.role === 'driver' && (
+                                    <SearchSelect
+                                        label="Assign Bus"
+                                        options={busOptions}
+                                        value={userFormData.busId}
+                                        onChange={(opt: any) => setUserFormData({ ...userFormData, busId: opt?.value })}
+                                        placeholder="Select a bus"
+                                    /> 
+                                )}
                             </div>
                             <div className="pt-4 border-t border-border flex justify-end gap-3">
                                 <Button variant="outline" onClick={handleCancelUserEdit}>Cancel</Button>
@@ -300,6 +308,9 @@ export default function UserSingle() {
                             <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Role Configuration</p><p className="font-medium text-foreground">{formatRole(userDetails.role)}</p></div>
                             <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Email Address</p><p className="font-medium text-foreground">{userDetails.email || '-'}</p></div>
                             <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Phone Number</p><p className="font-medium text-foreground">{userDetails.phoneNo || '-'}</p></div>
+                            {userDetails.role === 'driver' && (
+                                <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Assigned Bus</p><p className="font-medium text-foreground">{userDetails.busId?.registrationNo || '-'}</p></div>
+                            )}
                         </div>
                     )}
                 </div>

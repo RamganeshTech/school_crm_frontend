@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 // Define the roles available in your multi-tenant system
-export type UserRole = "correspondent" | "principal" | "teacher" | "parent" | "administrator" | "accountant" | "viceprincipal" | null;
+export type UserRole = "correspondent" | "principal" | "teacher" | "parent" | "administrator" | "accountant" | "viceprincipal" | "driver" | null;
 
 interface TeacherAssignment {
   classId: string | null,
@@ -17,6 +17,7 @@ export interface AuthState {
   token: string | null;
   profileImageUrl: string | null
   isAuthenticated: boolean;
+  busId : string | null
   academicYear: string | null,
   studentId: string[]
   assignments: TeacherAssignment[],
@@ -31,6 +32,7 @@ const initialState: AuthState = {
   schoolId: null,
   profileImageUrl: null,
   role: null,
+  busId: null,
   token: null,
   isAuthenticated: false,
   academicYear: null,
@@ -53,6 +55,7 @@ const authSlice = createSlice({
         schoolId: string;
         role: UserRole;
         token: string,
+        busId: string | null;
         academicYear: string | null;
         profileImageUrl: string | null;
         studentId: string[]
@@ -67,6 +70,7 @@ const authSlice = createSlice({
       state.role = action.payload.role;
       state.profileImageUrl = action.payload.profileImageUrl;
       state.token = action.payload.token;
+      state.busId = action.payload.busId;
       state.isAuthenticated = true;
       state.studentId = action.payload.studentId;
       state.assignments = action.payload.assignments;

@@ -43,8 +43,11 @@ export const AUTH_CHECK_ROLES: ValidUserRole[] = [
     "parent",
     "accountant",
     "administrator",
-    "viceprincipal"
+    "viceprincipal", "driver"
 ];
+
+
+export const AUTH_ROLE_WITHOUT_DRIVER  = AUTH_CHECK_ROLES.filter(m=> m !== "driver")
 
 export const STAFF_ALL: UserRole[] = [
     "correspondent",
@@ -80,6 +83,7 @@ export const ACADEMIC_ACCESS: UserRole[] = ["correspondent", "administrator", "p
 export const HIGHER_OFFICIALS: UserRole[] = ["correspondent", "principal",];
 export const ADMIN_CORREPONDENT: UserRole[] = ["correspondent", "administrator",];
 export const ONLY_ADMIN: UserRole[] = ["administrator"];
+export const ONLY_DRIVER: UserRole[] = ["driver"];
 
 
 
@@ -323,6 +327,12 @@ export const baseManagementMenu: MenuItem[] = [
             },
 
 
+            {
+                name: "Bus Tracker",
+                path: "/dashboard/bus-tracker",
+                icon: "fas fa-location"
+            }
+
 
         ]
     },
@@ -353,7 +363,7 @@ export const baseManagementMenu: MenuItem[] = [
 
 
         ],
-         
+
     },
     {
         name: "App Download",
@@ -500,7 +510,7 @@ export const accountantMenu: MenuItem[] = [
             }
         ]
     },
-     {
+    {
         name: "App Download",
         path: "/dashboard/download-app-section",
         icon: "fa-solid fa-display"
@@ -628,6 +638,12 @@ export const cashierMenu: MenuItem[] = [
     { name: 'Fee Collection Module', path: "/dashboard/fee-collection", icon: 'fa-cash-register' },
 ]
 
+
+export const driverMenu: MenuItem[] = [
+    { name: 'Profile', path: "/dashboard/profile", icon: 'fas fa-user' },
+    { name: 'Bus Tracker', path: "/dashboard/bus-tracker", icon: 'fas fa-map-marked-alt' },
+];
+
 export const getParentInitialMenu = (): MenuItem[] => [
     {
         name: "Parent Profile",
@@ -703,6 +719,7 @@ export const getParentMenu = ({ studentId, classId, sectionId, academicYear }: P
         { name: 'Student Profile', path: `/dashboard/student/main-profile/${studentId}`, icon: 'fas fa-user-group' },
         { name: 'Announcements', path: "/dashboard/student/announcement", icon: 'fas fa-bullhorn' },
         { name: 'Time Table', path: "/dashboard/student/timetable", icon: 'fas fa-table' },
+        { name: 'Bus Tracker', path: "/dashboard/student/bus-tracker", icon: 'fas fa-bus' },
 
         // --- Grouped Academics Menu ---
         // { name: 'Annoucement', path: "/dashboard/student/announcement", icon: 'fas fa-bullhorn' },

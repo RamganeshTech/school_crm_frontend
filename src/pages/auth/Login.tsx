@@ -183,6 +183,7 @@ const Login = () => {
           profileImageUrl: response.user?.profileImage?.url || null,
           academicYear: response?.user?.academicYear || null,
           token: "",
+          busId: response?.user?.busId || null,
           studentId: response?.user?.studentId || [],
           assignments: response?.user?.assignments || [],
           isPlatformAdmin: response?.user?.isPlatformAdmin || false,
@@ -283,7 +284,7 @@ const Login = () => {
 
 
 
-      
+
           {/* Animated Feature Slider */}
 
           <style>
@@ -805,7 +806,7 @@ background:#e1061b;
             >
               Sign in
             </Button>
-            
+
           </form>
         </div>
       </div>

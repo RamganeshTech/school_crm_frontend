@@ -37,6 +37,7 @@ export interface StudentData {
         originalName?: string;
         uploadedAt: string;
     };
+    busId: string | null
     currentClassId?: PopulatedRef;
     currentSectionId?: PopulatedRef;
     isActive: boolean;

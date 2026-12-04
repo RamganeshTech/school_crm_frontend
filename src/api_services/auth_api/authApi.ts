@@ -172,7 +172,7 @@ export const useUpdateUser = () => {
     mutationFn: async ({ userId, data: updateData }: UpdateUserParams) => {
       try {
         checkPermission(currentRole, [
-          "correspondent", "teacher", "principal", "parent", "accountant", "administrator", "viceprincipal"
+          "correspondent", "teacher", "principal", "parent", "accountant", "administrator", "viceprincipal", "driver"
         ]);
 
         const { data } = await Api.put<BaseResponse>(`/api/user/update/${userId}`, updateData);
@@ -195,15 +195,21 @@ export const useUpdateUser = () => {
 
 
 export const useUpdateProfileImage = () => {
+  const { currentRole } = useAuthData();
 
   return useMutation({
     mutationFn: async ({ userId, file }: { userId: string; file: File }) => {
       try {
+
+          checkPermission(currentRole, [
+          "correspondent", "teacher", "principal", "parent", "accountant", "administrator", "viceprincipal", "driver"
+        ]);
+
         // 1. We MUST use FormData to send files to the backend via Multer
         const formData = new FormData();
-        
+
         // "file" MUST match the field name expected by your backend Multer middleware (e.g., upload.single('file'))
-        formData.append("file", file); 
+        formData.append("file", file);
 
         // 2. Make the PUT request with the correct headers
         const { data } = await Api.put(`/api/user/update-profile-img/${userId}`, formData, {
@@ -214,7 +220,7 @@ export const useUpdateProfileImage = () => {
 
         if (data.ok) return data;
         throw new Error(data.message || 'Image upload failed');
-        
+
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
         throw new Error(errorMessage, { cause: error });
@@ -223,6 +229,63 @@ export const useUpdateProfileImage = () => {
     onSuccess: (_, variables) => {
       // Invalidate the user query so the new image fetches immediately
       queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });
+    },
+  });
+};
+
+
+// --- Hook: Update Driver Bus Id (Mutation) ---
+export const useUpdateDriverBusId = () => {
+  const { currentRole } = useAuthData();
+
+  return useMutation({
+    mutationFn: async ({ userId, data: updateData }: { userId: string; data: { busId: string } }) => {
+      try {
+        checkPermission(currentRole, [
+          "correspondent", "administrator", "principal"
+        ]);
+
+        const { data } = await Api.put<BaseResponse>(`/api/user/driver/update-bus/${userId}`, updateData);
+
+        if (data.ok) {
+          return data;
+        } else {
+          throw new Error(data.message || 'Update failed');
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(errorMessage, { cause: error });
+      }
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });
+    },
+  });
+};
+
+
+export const useUpdateOwnBusId = () => {
+  const { currentRole } = useAuthData();
+
+  return useMutation({
+    mutationFn: async (busId: string) => {
+      try {
+        checkPermission(currentRole, ["driver"]);
+
+        const { data } = await Api.put<BaseResponse>(`/api/user/driver-only/update-bus/`, {busId});
+
+        if (data.ok) {
+          return data;
+        } else {
+          throw new Error(data.message || 'Update failed');
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(errorMessage, { cause: error });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user'] });
     },
   });
 };
@@ -238,7 +301,7 @@ export const useGetSingleUser = (userId: string | undefined) => {
       try {
 
         checkPermission(currentRole, [
-          "correspondent", "teacher", "principal", "administrator", "viceprincipal", "parent", "accountant"
+          "correspondent", "teacher", "principal", "administrator", "viceprincipal", "parent", "accountant", "driver"
         ]);
 
         const { data } = await Api.get(`/api/user/${userId}`);
@@ -293,7 +356,7 @@ export const useAssignRole = () => {
   return useMutation({
     mutationFn: async ({ userId, newRole }: { userId: string, newRole: UserRole }) => {
       try {
-        checkPermission(currentRole, ["correspondent", "administrator","principal"]);
+        checkPermission(currentRole, ["correspondent", "administrator", "principal"]);
 
         const { data } = await Api.put<BaseResponse>(`/api/user/assignrole/${userId}`, { role: newRole });
 
@@ -392,7 +455,7 @@ export interface AssociatedStudentsResponse {
   data: any[];
 }
 
-export const useGetParentStudents = ({userId}:{userId:string}) => {
+export const useGetParentStudents = ({ userId }: { userId: string }) => {
   const { currentRole } = useAuthData();
 
   return useQuery({

@@ -16,6 +16,10 @@ import {
     useUpdateDailyTripLog
 } from '../../../api_services/transport_api/dailyTripLogApi';
 import { useGetBusDropDown } from '../../../api_services/transport_api/busApi';
+import { useLiveBusLocation } from '../../../api_services/transport_api/locationLogApi';
+import LiveBusTrackingMap from '../busTracker_pages/LiveBusTrackingMap';
+import TripRouteHistoryMap from '../busTracker_pages/TripRouteHistoryMap';
+import { useRoleCheck } from '../../../hooks/useRoleCheck';
 
 interface DailyTripLogModalProps {
     isOpen: boolean;
@@ -26,9 +30,14 @@ interface DailyTripLogModalProps {
 
 }
 
-export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tripLogs}: DailyTripLogModalProps) {
+export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tripLogs }: DailyTripLogModalProps) {
     const { schoolId } = useSelector((state: RootState) => state.auth);
 
+
+ // --- Permissions ---
+    const {  isPrincipal, isVicePrincipal, isCorrespondent, isAdmin, } = useRoleCheck();
+    const canShowRouteTrackHistory = isPrincipal || isVicePrincipal || isCorrespondent || isAdmin
+   
     // --- API Hooks ---
     const createLogMutation = useCreateDailyTripLog();
     const updateLogMutation = useUpdateDailyTripLog();
@@ -54,16 +63,26 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
 
     // Fetch fresh data if logId is provided
     const { data: fetchedLog, isLoading: isFetchingLog } = useGetDailyTripLogById(logId || undefined);
-    
+
     // Determine the actual data to use (prefer fresh fetched data, fallback to passed logData)
     const actualLogData = fetchedLog || logData;
+
+
+    // busId for the live-location check (resolve populated vs raw id, same pattern used elsewhere in this file)
+    const resolvedBusId = actualLogData?.busId?._id || actualLogData?.busId;
+
+    // only query once we actually have a bus to check, and only in view mode (logId exists)
+    const { data: liveLocationData } = useLiveBusLocation(resolvedBusId, !!logId && !!resolvedBusId);
+
+    // the trip is "live" for THIS specific log only if the ongoing trip's id matches this log's id
+    const isThisTripLive = liveLocationData?.ongoing && liveLocationData?.tripId === logId;
 
     const [formData, setFormData] = useState(initialFormState);
     const [isEditMode, setIsEditMode] = useState(false);
 
     // --- Initialize Form on Open ---
     useEffect(() => {
-       if (isOpen) {
+        if (isOpen) {
             if (logId && actualLogData) {
                 // View Mode for existing record
                 setFormData({
@@ -88,10 +107,10 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
     useEffect(() => {
         // Only run this in Create Mode when a bus is actually selected
         if (isOpen && isEditMode && !logId && formData.busId && tripLogs && tripLogs.length > 0) {
-            
+
             // Find the most recent log for this specific bus. 
             // (Assuming your tripLogs from the API are already sorted newest to oldest)
-            const latestLogForBus = tripLogs.find((log: any) => 
+            const latestLogForBus = tripLogs.find((log: any) =>
                 (log.busId?._id === formData.busId) || (log.busId === formData.busId)
             );
 
@@ -104,7 +123,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
                 // If the bus has no previous trips, leave it blank for manual entry
                 setFormData(prev => ({
                     ...prev,
-                    openingOdometer: '' 
+                    openingOdometer: ''
                 }));
             }
         }
@@ -150,7 +169,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
                 return;
             }
 
-     
+
 
             // Create-Specific Mandatory Validations
             if (!logId) {
@@ -173,7 +192,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
                 await updateLogMutation.mutateAsync({ id: logId, payload });
                 toast.success("Trip Log Updated Successfully!");
                 setIsEditMode(false); // Switch back to view mode after update
-                
+
             } else {
                 // Create API
                 await createLogMutation.mutateAsync(payload);
@@ -191,11 +210,12 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
 
     return (
         <SideModal isOpen={isOpen} onClose={onClose} title={title}
+            width="w-full sm:w-[500px] md:w-[650px] lg:w-[750px]"
             actions={
-               (logData && !isEditMode && !isFetchingLog) ?  <Button type="button" variant="primary" leftIcon="fas fa-edit" onClick={() => setIsEditMode(true)}>
+                (logData && !isEditMode && !isFetchingLog) ? <Button type="button" variant="primary" leftIcon="fas fa-edit" onClick={() => setIsEditMode(true)}>
                     Edit Details
                 </Button>
-                : <></>
+                    : <></>
             }
         >
 
@@ -205,146 +225,196 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId , tr
                     <p className="text-muted text-sm font-medium">Fetching Trip Details...</p>
                 </div>
             ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col h-full space-y-6">
+                <form onSubmit={handleSubmit} className="flex flex-col h-full space-y-6">
 
-                {/* Scrollable Content Area */}
-                <div className="space-y-6 overflow-y-auto custom-scrollbar pr-2 flex-1 pb-4 mt-2">
+                    {/* Scrollable Content Area */}
+                    <div className="space-y-6 overflow-y-auto custom-scrollbar pr-2 flex-1 pb-4 mt-2">
 
 
-                    <div className="bg-surface/50 p-5 rounded-xl border border-border/50 space-y-5">
-                        <h4 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center gap-2">
-                            <i className="fas fa-route text-muted"></i> Trip Information
-                        </h4>
+                        <div className="bg-surface/50 p-5 rounded-xl border border-border/50 space-y-5">
+                            <h4 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center gap-2">
+                                <i className="fas fa-route text-muted"></i> Trip Information
+                            </h4>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
 
-                            {/* Bus ID */}
-                            <InfoField label="Assigned Bus" isEdit={isEditMode}>
-                                {isEditMode ? (
-                                    <SearchSelect
-                                        options={busOptions}
-                                        value={formData.busId}
-                                        onChange={(opt) => handleSelectChange('busId', String(opt.value))}
-                                        placeholder="Search & Select Bus..."
-                                    />
-                                ) : (
-                                    <p className="font-medium text-foreground">
-                                        {logData?.busId?.registrationNo || busOptions.find((opt: any) => opt.value === formData.busId)?.label || 'Unknown Bus'}
-                                    </p>
-                                )}
-                            </InfoField>
-
-                            {/* Date */}
-                            <InfoField label="Trip Date" isEdit={isEditMode}>
-                                {isEditMode ? (
-                                    <Input
-                                        id="date"
-                                        type="date"
-                                        value={formData.date}
-                                        onChange={handleInputChange}
-                                        required
-                                    />
-                                ) : (
-                                    <p className="font-medium text-foreground">
-                                        {formData.date ? new Date(formData.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}
-                                    </p>
-                                )}
-                            </InfoField>
-
-                            {/* Opening Odometer */}
-                            <InfoField label={`Opening Odometer (km) ${!logData ? '*' : ''}`} isEdit={isEditMode}>
-                                {isEditMode ? (
-                                    <Input
-                                        id="openingOdometer"
-                                        type="number"
-                                        placeholder="e.g. 12500"
-                                        value={formData.openingOdometer}
-                                        onChange={handleInputChange}
-                                        required={!logData} // Strictly required for creation
-                                    />
-                                ) : (
-                                    <p className="font-mono text-sm bg-background border border-border px-2 py-1 rounded w-fit">
-                                        {formData.openingOdometer || 'N/A'}
-                                    </p>
-                                )}
-                            </InfoField>
-
-                            {/* Closing Odometer */}
-                            <InfoField label={`Closing Odometer (km) ${!logData ? '*' : ''}`} isEdit={isEditMode}>
-                                {isEditMode ? (
-                                    <Input
-                                        id="closingOdometer"
-                                        type="number"
-                                        placeholder="e.g. 12650"
-                                        value={formData.closingOdometer}
-                                        onChange={handleInputChange}
-                                        required={!logData} // Strictly required for creation
-                                    />
-                                ) : (
-                                    <p className="font-mono text-sm bg-background border border-border px-2 py-1 rounded w-fit">
-                                        {formData.closingOdometer || <span className="text-warning italic text-xs border-0 p-0">Pending</span>}
-                                    </p>
-                                )}
-                            </InfoField>
-
-                            {/* Calculated Distance (View Mode Only) */}
-                            {!isEditMode && formData.openingOdometer && formData.closingOdometer && (
-                                <InfoField label="Distance Travelled" isEdit={false}>
-                                    <p className="font-bold text-success text-sm">
-                                        {/* {Number(formData.closingOdometer) - Number(formData.openingOdometer)} km */}
-                                        {/* {Number((Number(formData.closingOdometer) - Number(formData.openingOdometer)).toFixed(2))} km */}
-                                        {actualLogData.kmRun !== undefined && actualLogData.kmRun !== null ? (
-                                            <span className="font-bold text-success">
-                                                {actualLogData.kmRun} km
-                                            </span>
-                                        ) : (
-                                            <span className="text-xs text-muted">-</span>
-                                        )}
-                                    </p>
+                                {/* Bus ID */}
+                                <InfoField label="Assigned Bus" isEdit={isEditMode}>
+                                    {isEditMode ? (
+                                        <SearchSelect
+                                            options={busOptions}
+                                            value={formData.busId}
+                                            onChange={(opt) => handleSelectChange('busId', String(opt.value))}
+                                            placeholder="Search & Select Bus..."
+                                        />
+                                    ) : (
+                                        <p className="font-medium text-foreground">
+                                            {logData?.busId?.registrationNo || busOptions.find((opt: any) => opt.value === formData.busId)?.label || 'Unknown Bus'}
+                                        </p>
+                                    )}
                                 </InfoField>
-                            )}
-                        </div>
 
-                        {/* Notes */}
-                        <div className="mt-4">
-                            <InfoField label="Trip Notes / Remarks" isEdit={isEditMode}>
-                                {isEditMode ? (
-                                    <textarea
-                                        id="notes"
-                                        rows={3}
-                                        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                        placeholder="Enter any incidents or notes..."
-                                        value={formData.notes}
-                                        onChange={handleInputChange}
-                                    />
-                                ) : (
-                                    <p className="text-sm text-muted bg-background border border-border/50 p-3 rounded-lg min-h-[60px]">
-                                        {formData.notes || <span className="italic opacity-60">No remarks provided.</span>}
-                                    </p>
+                                {/* Date */}
+                                <InfoField label="Trip Date" isEdit={isEditMode}>
+                                    {isEditMode ? (
+                                        <Input
+                                            id="date"
+                                            type="date"
+                                            value={formData.date}
+                                            onChange={handleInputChange}
+                                            required
+                                        />
+                                    ) : (
+                                        <p className="font-medium text-foreground">
+                                            {formData.date ? new Date(formData.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}
+                                        </p>
+                                    )}
+                                </InfoField>
+
+                                {/* Opening Odometer */}
+                                <InfoField label={`Opening Odometer (km) ${!logData ? '*' : ''}`} isEdit={isEditMode}>
+                                    {isEditMode ? (
+                                        <Input
+                                            id="openingOdometer"
+                                            type="number"
+                                            placeholder="e.g. 12500"
+                                            value={formData.openingOdometer}
+                                            onChange={handleInputChange}
+                                            required={!logData} // Strictly required for creation
+                                        />
+                                    ) : (
+                                        <p className="font-mono text-sm bg-background border border-border px-2 py-1 rounded w-fit">
+                                            {formData.openingOdometer || 'N/A'}
+                                        </p>
+                                    )}
+                                </InfoField>
+
+                                {/* Closing Odometer */}
+                                <InfoField label={`Closing Odometer (km) ${!logData ? '*' : ''}`} isEdit={isEditMode}>
+                                    {isEditMode ? (
+                                        <Input
+                                            id="closingOdometer"
+                                            type="number"
+                                            placeholder="e.g. 12650"
+                                            value={formData.closingOdometer}
+                                            onChange={handleInputChange}
+                                            required={!logData} // Strictly required for creation
+                                        />
+                                    ) : (
+                                        <p className="font-mono text-sm bg-background border border-border px-2 py-1 rounded w-fit">
+                                            {formData.closingOdometer || <span className="text-warning italic text-xs border-0 p-0">Pending</span>}
+                                        </p>
+                                    )}
+                                </InfoField>
+
+                                {/* Calculated Distance (View Mode Only) */}
+                                {!isEditMode && formData.openingOdometer && formData.closingOdometer && (
+                                    <InfoField label="Distance Travelled" isEdit={false}>
+                                        <p className="font-bold text-success text-sm">
+                                            {/* {Number(formData.closingOdometer) - Number(formData.openingOdometer)} km */}
+                                            {/* {Number((Number(formData.closingOdometer) - Number(formData.openingOdometer)).toFixed(2))} km */}
+                                            {actualLogData.kmRun !== undefined && actualLogData.kmRun !== null ? (
+                                                <span className="font-bold text-success">
+                                                    {actualLogData.kmRun} km
+                                                </span>
+                                            ) : (
+                                                <span className="text-xs text-muted">-</span>
+                                            )}
+                                        </p>
+                                    </InfoField>
                                 )}
-                            </InfoField>
+                            </div>
+
+                            {/* Notes */}
+                            <div className="mt-4">
+                                <InfoField label="Trip Notes / Remarks" isEdit={isEditMode}>
+                                    {isEditMode ? (
+                                        <textarea
+                                            id="notes"
+                                            rows={3}
+                                            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                            placeholder="Enter any incidents or notes..."
+                                            value={formData.notes}
+                                            onChange={handleInputChange}
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-muted bg-background border border-border/50 p-3 rounded-lg min-h-[60px]">
+                                            {formData.notes || <span className="italic opacity-60">No remarks provided.</span>}
+                                        </p>
+                                    )}
+                                </InfoField>
+                            </div>
+
+                            {/* Live Tracking Map — only shown when this specific trip is currently ongoing */}
+                            {/* {isThisTripLive && (
+                                <div className="mt-4">
+                                    <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
+                                        Live Trip Tracking
+                                    </label>
+                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
+                                        <LiveBusTrackingMap
+                                            tripId={logId}
+                                            busId={resolvedBusId}
+                                            schoolId={schoolId!}
+                                        />
+                                    </div>
+                                </div>
+                            )} */}
+
+                            {/* Live tracking while ongoing, static route history once finished */}
+                            {logId && isThisTripLive && canShowRouteTrackHistory && (
+                                <div className="mt-4">
+                                    <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
+                                        Live Trip Tracking
+                                    </label>
+                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
+                                        <LiveBusTrackingMap
+                                            tripId={logId}
+                                            busId={resolvedBusId}
+                                            schoolId={schoolId!}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            {logId && !isThisTripLive && canShowRouteTrackHistory && (
+                                <div className="mt-4">
+                                    <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
+                                        Route Travelled
+                                    </label>
+                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
+                                        <TripRouteHistoryMap
+                                            tripId={logId}
+                                            schoolId={schoolId!}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+
                         </div>
+
+
                     </div>
-                </div>
 
-                {/* Fixed Footer */}
-                <div className="mt-auto pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3 border-t border-border shrink-0 bg-background">
-                    <Button type="button" variant="outline" onClick={isEditMode && logData ? handleCancel : onClose} className="w-full sm:w-auto">
-                        {isEditMode && logData ? 'Cancel Edit' : 'Close'}
-                    </Button>
-
-                    {isEditMode && (
-                        <Button
-                            type="submit"
-                            variant="primary"
-                            isLoading={isPending}
-                            className="w-full sm:w-auto"
-                        >
-                            {logData ? 'Save Changes' : 'Create Trip Log'}
+                    {/* Fixed Footer */}
+                    <div className="mt-auto pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3 border-t border-border shrink-0 bg-background">
+                        <Button type="button" variant="outline" onClick={isEditMode && logData ? handleCancel : onClose} className="w-full sm:w-auto">
+                            {isEditMode && logData ? 'Cancel Edit' : 'Close'}
                         </Button>
-                    )}
-                </div>
-            </form>
+
+                        {isEditMode && (
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                isLoading={isPending}
+                                className="w-full sm:w-auto"
+                            >
+                                {logData ? 'Save Changes' : 'Create Trip Log'}
+                            </Button>
+                        )}
+                    </div>
+                </form>
             )}
         </SideModal>
     );

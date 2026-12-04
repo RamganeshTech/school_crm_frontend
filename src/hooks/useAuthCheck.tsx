@@ -42,6 +42,7 @@ export const useAuthCheck = () => {
                         academicYear: userData?.academicYear || null,
                         profileImageUrl: userData?.profileImage?.url || null,
                         token: '',
+                        busId: userData?.busId || null,
                         studentId: userData?.studentId || [],
                         assignments: userData?.assignments || [],
                         isPlatformAdmin: userData?.isPlatformAdmin || false,

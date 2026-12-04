@@ -9,6 +9,7 @@ export const useAuthData = () => {
     currentRole: auth.role as UserRole,
     schoolId: auth.schoolId,
     userId: auth._id,
+    busId: auth.busId,
     userName: auth.userName,
     isAuthenticated: auth.isAuthenticated,
     isPlatformAdmin: auth.isPlatformAdmin,

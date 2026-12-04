@@ -2,11 +2,13 @@ import { lazy, Suspense } from 'react';
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import { ToastContainer } from './shared/ui/ToastContext';
 import { useAuthCheck } from './hooks/useAuthCheck';
-import { ACADEMIC_ACCESS, AUTH_CHECK_ROLES, FINANCE_ACCESS, HIGHER_OFFICIALS, MANAGEMENT_ONLY, STAFF_ALL, SUPER_ADMIN_ONLY } from './constants/constants';
+import { ACADEMIC_ACCESS, AUTH_CHECK_ROLES,  AUTH_ROLE_WITHOUT_DRIVER,  FINANCE_ACCESS, HIGHER_OFFICIALS, MANAGEMENT_ONLY, ONLY_DRIVER, STAFF_ALL, SUPER_ADMIN_ONLY } from './constants/constants';
 import { SocketProvider } from './lib/SocketContext';
 import { DashboardHomeRedirect } from './pages/Dashboard/DashboardRedirect';
-import DownloadSection from './pages/download_app/DownloadSection';
+const DownloadSection = lazy(() => import( './pages/download_app/DownloadSection'));
 import StudentModuleGuard from './shared/components/StudentModuleGuard';
+const BusTrackerMain = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerMain'));
+const BusTrackerParent = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerParent'));
 const TermsAndConditions = lazy(() => import('./pages/confidentials/termsAndConditons/TermsAndConditions'));
 const NotificationMain = lazy(() => import('./pages/notification/NotficationMain'));
 const PremisesSingle = lazy(() => import('./pages/eb_pages/premises_pages/PremisesSingle'));
@@ -142,6 +144,7 @@ function App() {
 
 
   const PARENT_ROLE = AUTH_CHECK_ROLES
+  // const PARENT_ROLE = AUTH_ROLE_WITHOUT_DRIVER
 
   return (
     <>
@@ -177,12 +180,12 @@ function App() {
 
                 <Route path="dashboard-main" element={<ProtectedRoute allowedRoles={STAFF_ALL} ><FinanceDashboardMain /></ProtectedRoute>} />
                 <Route path="academic-calendar" element={
-                  <ProtectedRoute allowedRoles={AUTH_CHECK_ROLES} >
+                  <ProtectedRoute allowedRoles={AUTH_ROLE_WITHOUT_DRIVER} >
                     <AcademicCalendar />
                   </ProtectedRoute>} />
 
                 <Route path="download-app-section" element={
-                  <ProtectedRoute allowedRoles={AUTH_CHECK_ROLES} >
+                  <ProtectedRoute allowedRoles={STAFF_ALL} >
                     <DownloadSection />
                   </ProtectedRoute>} />
 
@@ -221,6 +224,7 @@ function App() {
                     // <AttendanceSingleStudent />
                   } />
 
+                  <Route path="student/bus-tracker" element={<BusTrackerParent />} />
                   <Route path="student/pending-task" element={<PendingTaskListMain />} />
                   <Route path="student/notifications" element={<NotificationMain />} />
 
@@ -415,6 +419,8 @@ function App() {
                   <Route path="routes" element={<BusRouteMain />} >
                     <Route path="single/:routeId" element={<BusRouteSingle />} />
                   </Route>
+                  {/* <Route path="bus-tracker" element={<BusTrackerMain />} /> */}
+
 
                   <Route path="user-list" element={<UserListMain />} >
                     <Route path="single/:userId" element={<UserSingle />} />
@@ -426,47 +432,31 @@ function App() {
                 </Route>
 
 
+                <Route element={<ProtectedRoute allowedRoles={ONLY_DRIVER} />}>
+
+                  <Route path="profile" element={<UserProfile />} />
 
 
-                {/* <Route path="timetable" element={<TimeTableMain />} />
-                <Route path="homework" element={<HomeworkMain />} />
-                <Route path="homework-submission" element={<HomeworkSubmissionMain />} />
-                <Route path="attendance" element={<AttendanceMain />} />
+                  <Route path="driver" element={<DriverMain />}>
+                    <Route path="single/:id" element={<DriverSingle />} />
+                  </Route>
 
+                  <Route path="bus" element={<BusMain />}>
+                    <Route path="single/:id" element={<BusSingle />} />
+                  </Route>
 
-                <Route path="teacher-assignment" element={<TeacherAssignmentMain />}>
-                  <Route path="single/:id" element={<TeacherAssignmentSingle />} />
+                  <Route path="transportaion-analytics" element={<TransportationDashboardMain />} />
+
+                  <Route path="dailytriplog" element={<DailyTripLogMain />} />
+                  <Route path="fuellog" element={<FuelLogMain />} />
+                  <Route path="routes" element={<BusRouteMain />} >
+                    <Route path="single/:routeId" element={<BusRouteSingle />} />
+                  </Route>
+                  <Route path="bus-tracker" element={<BusTrackerMain />} />
                 </Route>
 
 
 
-
-                <Route path="markreport-config" element={<MarkReportConfigMain />} />
-                <Route path="markreport" element={<MarkReportMain />} >
-                  <Route path="single/:id" element={<MarkReportConfig />} />
-                  <Route path="create" element={<MarkReportConfig />} />
-                </Route>
-
-
-                <Route path="fee-structure" element={<FeeStructureMain />}>
-                  <Route path="single/:classId" element={<FeeStructureSingle />} />
-                </Route>
-
-                <Route path="club" element={<ClubMain />}>
-                  <Route path="single/:id" element={<ClubSingle />} />
-                </Route>
-
-
-                <Route path="announcement" element={<AnnouncementMain />}>
-                  <Route path="single/:id" element={<AnnouncementConfig />} />
-                  <Route path="create" element={<AnnouncementConfig />} />
-                </Route>
-
-
-                <Route path="finance" element={<FinanceLedgerMain />} />
-                <Route path="delete-archive" element={<DeleteArchiveMain />} />
-                <Route path="audit" element={<AuditMain />} />
- */}
 
 
               </Route>

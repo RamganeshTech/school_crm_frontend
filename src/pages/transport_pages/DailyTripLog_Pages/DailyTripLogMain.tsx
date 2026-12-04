@@ -18,6 +18,8 @@ import {
 } from '../../../api_services/transport_api/dailyTripLogApi';
 import DailyTripLogModal from './DailyTripLogModal';
 import Slider from 'rc-slider';
+import 'rc-slider/assets/index.css';
+import useDebounce from '../../../hooks/useDebounce';
 
 export default function DailyTripLogMain() {
     // --- Global State ---
@@ -61,6 +63,9 @@ export default function DailyTripLogMain() {
         }));
     }, [busesData]);
 
+        const debouncedFilters = useDebounce(filters, 500);
+
+
     // 2. Fetch Infinite Trip Logs
     const {
         data,
@@ -71,11 +76,12 @@ export default function DailyTripLogMain() {
         isFetchingNextPage
     } = useGetAllDailyTripLogsInfinite({
         schoolId: schoolId!,
-        ...filters,
+        ...debouncedFilters,
         limit: 30,
     });
 
     const deleteLogMutation = useDeleteDailyTripLog();
+
 
     // --- Data Processing ---
     // Flatten the infinite pages array into a single list of logs

@@ -1,7 +1,7 @@
 
 import { useState, useMemo } from 'react';
 import { useAuthData } from '../../hooks/useAuthData';
-import { useGetAllUsers, useAssignRole, useCreateUser, useDeleteUser } from '../../api_services/auth_api/authApi';
+import { useGetAllUsers, useAssignRole, useCreateUser, useDeleteUser, useUpdateDriverBusId } from '../../api_services/auth_api/authApi';
 import { Button } from '../../shared/ui/Button';
 import { SearchSelect } from '../../shared/ui/SearchSelect';
 import { SideModal } from '../../shared/ui/SideModal';
@@ -12,6 +12,7 @@ import { AUTH_CHECK_ROLES, type ValidUserRole } from '../../constants/constants'
 import { Input } from '../../shared/ui/Input';
 import { ParentStudentManagerModal } from './ParentStudentManagerModal';
 import { Outlet, useNavigate } from 'react-router-dom';
+import { useGetBusDropDown } from '../../api_services/transport_api/busApi';
 
 // Initial state for the creation form
 const INITIAL_FORM_STATE = {
@@ -19,6 +20,7 @@ const INITIAL_FORM_STATE = {
     email: '',
     phoneNo: '',
     password: '',
+    busId : null,
     schoolId: null,
     role: '' as ValidUserRole
 };
@@ -43,6 +45,12 @@ export default function UserListMain() {
     const { mutateAsync: assignRole, isPending: isUpdating } = useAssignRole();
     const { mutateAsync: createUser, isPending: isCreating } = useCreateUser();
     const { mutateAsync: deleteUser, isPending: isDeleting } = useDeleteUser();
+    const { mutateAsync: updateDriverBusId, isPending: isUpdatingBus } = useUpdateDriverBusId();
+    const { data: buses } = useGetBusDropDown({ schoolId: schoolId! });
+    const busOptions = (buses || [])
+        .filter((bus: any) => bus && bus._id)
+        .map((bus: any) => ({ label: bus.registrationNo || 'Unnamed Bus', value: bus._id }));
+
 
     // 2. Filter Logic
     const filteredUsers = useMemo(() => {
@@ -76,6 +84,13 @@ export default function UserListMain() {
             await assignRole(
                 { userId, newRole },
             );
+
+
+            if (newRole === 'driver' && selectedUser?.busId) {
+                await updateDriverBusId({ userId, data: { busId: selectedUser.busId } });
+            }
+
+
             setSelectedUser(null);
             // refetch();
 
@@ -237,63 +252,65 @@ export default function UserListMain() {
 
                                         </div>
                                     </div>
-                                    </Td>
+                                </Td>
 
-                                    <Td>
-                                        <div>{user.email || 'No email'}</div>
-                                        <div className="text-xs text-muted">{user.phoneNo || 'No phone'}</div>
-                                    </Td>
-                                    <Td>
-                                        <span className="px-2 py-1 bg-primary-soft text-primary rounded-md  text-[10px] font-bold uppercase tracking-wider">
-                                            {formatRole(user.role)}
-                                        </span>
-                                    </Td>
-                                    {/* <div className='mx-auto border'> */}
-                                    {/* Combined Actions into a Single Column Cell */}
-                                    <Td>
-                                        <div className="flex items-center justify-center gap-2 sm:gap-3">
+                                <Td>
+                                    <div>{user.email || 'No email'}</div>
+                                    <div className="text-xs text-muted">{user.phoneNo || 'No phone'}</div>
+                                </Td>
+                                <Td>
+                                    <span className="px-2 py-1 bg-primary-soft text-primary rounded-md  text-[10px] font-bold uppercase tracking-wider">
+                                        {formatRole(user.role)}
+                                    </span>
+                                </Td>
+                                {/* <div className='mx-auto border'> */}
+                                {/* Combined Actions into a Single Column Cell */}
+                                <Td>
+                                    <div className="flex items-center justify-center gap-2 sm:gap-3">
 
 
 
-                                            <Button
-                                                variant="secondary"
-                                                size="sm"
-                                                onClick={() => navigate(`single/${user?._id}`)}
-                                                title="view in detailed way"
-                                            >
-                                                View
-                                            </Button>
-                                            {/* ADD THIS BUTTON BLOCK */}
-                                            {user.role === 'parent' && (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => setManageStudentsParent(user)}
-                                                    title="Manage Linked Students"
-                                                    className="text-primary hover:bg-primary-soft hover:border-primary"
-                                                >
-                                                    <i className="fas fa-child mr-1.5"></i> Students
-                                                </Button>
-                                            )}
+                                        <Button
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => navigate(`single/${user?._id}`)}
+                                            title="view in detailed way"
+                                        >
+                                            View
+                                        </Button>
+                                        {/* ADD THIS BUTTON BLOCK */}
+                                        {user.role === 'parent' && (
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                onClick={() => setSelectedUser(user)}
+                                                onClick={() => setManageStudentsParent(user)}
+                                                title="Manage Linked Students"
+                                                className="text-primary hover:bg-primary-soft hover:border-primary"
                                             >
-                                                Assign Role
+                                                <i className="fas fa-child mr-1.5"></i> Students
                                             </Button>
+                                        )}
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setSelectedUser(user)}
+                                        >
+                                            {/* Assign Role */}
+                                                                                            {user.role === 'driver' ? 'Assign Role & Bus' : 'Assign Role'}
 
-                                            <Button
-                                                variant="danger"
-                                                size="sm"
-                                                isLoading={isDeleting}
-                                                onClick={() => handleDeleteUser(user._id)}
-                                                title="Delete User"
-                                            >
-                                                <i className="fas fa-trash-alt" />
-                                            </Button>
-                                        </div>
-                                    </Td>
+                                        </Button>
+
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
+                                            isLoading={isDeleting}
+                                            onClick={() => handleDeleteUser(user._id)}
+                                            title="Delete User"
+                                        >
+                                            <i className="fas fa-trash-alt" />
+                                        </Button>
+                                    </div>
+                                </Td>
                             </Tr>
                         ))
                     )}
@@ -327,14 +344,25 @@ export default function UserListMain() {
                             }}
                         />
 
+                        {selectedUser.role === 'driver' && (
+                            <SearchSelect
+                                label="Assign Bus"
+                                options={busOptions}
+                                value={selectedUser.busId}
+                                onChange={(opt: any) => setSelectedUser({ ...selectedUser, busId: opt?.value })}
+                                placeholder="Select a bus"
+                            />
+                        )}
+
                         <div className="pt-4 border-t border-border flex justify-end gap-3">
                             <Button variant="outline" onClick={() => setSelectedUser(null)}>Cancel</Button>
+                           
                             <Button
                                 variant="primary"
-                                isLoading={isUpdating}
+                                isLoading={isUpdating || isUpdatingBus}
                                 onClick={() => handleRoleChange(selectedUser._id, selectedUser.role)}
                             >
-                                Update Role
+                                {selectedUser.role === 'driver' && selectedUser.busId ? 'Update Role & Bus' : 'Update Role'}
                             </Button>
                         </div>
                     </div>
@@ -391,6 +419,17 @@ export default function UserListMain() {
                         value={formData.role}
                         onChange={(opt) => setFormData({ ...formData, role: opt.value as ValidUserRole })}
                     />
+
+                     {formData.role === 'driver' && (
+                        <SearchSelect
+                            label="Assign Bus"
+                            options={busOptions}
+                            value={formData.busId}
+                            onChange={(opt: any) => setFormData({ ...formData, busId: opt?.value })}
+                            placeholder="Select a bus"
+                        />
+                    )}
+
                     <Input
                         label="Password"
                         placeholder="Enter password"
