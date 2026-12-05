@@ -206,6 +206,9 @@ const Login = () => {
         else if (response.user.role?.toLowerCase() === 'teacher') {
           navigate(`/dashboard/attendance-report`)
         }
+        else if (response.user.role?.toLowerCase() === 'driver') {
+          navigate(`/dashboard/bus-tracker`)
+        }
         else {
           navigate('/dashboard');
         }

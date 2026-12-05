@@ -3,59 +3,69 @@
 export type UploadFileType = "image" | "pdf" | "video";
 
 export interface IUpload {
-  _id: string;
-  type: UploadFileType;
-  key: string;
-  url: string;
-  originalName: string;
-  uploadedAt: string;
+    _id: string;
+    type: UploadFileType;
+    key: string;
+    url: string;
+    originalName: string;
+    uploadedAt: string;
 }
 
 export type DriverDocStatus = "valid" | "expiring_soon" | "expired";
 
 export interface IDriverDocument {
-  _id: string;
-  documentName: string | null;
-  detail: string | null;
-  expiryDate: string | null;
-  status: DriverDocStatus;
-  files: IUpload[];
+    _id: string;
+    documentName: string | null;
+    detail: string | null;
+    expiryDate: string | null;
+    status: DriverDocStatus;
+    files: IUpload[];
 }
 
 export type DriverStatus = "active" | "inactive" | "on_leave";
 
 export interface IDriver {
-  _id: string;
-  schoolId: string;
+    _id: string;
+    schoolId: string;
 
-  name: string;
-  phone: string;
-  assignedBusId: string | null;
+    //   name: string;
+    //   phone: string;
+    //   assignedBusId: string | null;
+    //   photo: IUpload | null;
+    userId: {
+        userName: string,
+        email: string,
+        phoneNo: string,
+        busId: {
+            _id: string,
+            registrationNo: string
+        },
+        profileImage: IUpload
+    }
 
-  dateOfBirth: string | null;
-  joinedDate: string | null;
-  emergencyContact: string | null;
-  address: string | null;
-  photo: IUpload | null;
+    dateOfBirth: string | null;
+    joinedDate: string | null;
+    emergencyContact: string | null;
+    address: string | null;
 
-  documents: IDriverDocument[];
+    documents: IDriverDocument[];
 
-  status: DriverStatus;
+    status: DriverStatus;
 
-  createdAt: string;
-  updatedAt: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 // payload shape for update text-fields (documents/photo go through FormData separately)
 export interface IUpdateDriverPayload {
-  name?: string;
-  phone?: string;
-  assignedBusId?: string | null;
-  dateOfBirth?: string | null;
-  joinedDate?: string | null;
-  emergencyContact?: string | null;
-  address?: string | null;
-  status?: DriverStatus;
+    name?: string;
+    phone?: string;
+    assignedBusId?: string | null;
+    dateOfBirth?: string | null;
+    joinedDate?: string | null;
+    emergencyContact?: string | null;
+    address?: string | null;
+    status?: DriverStatus;
 }
 
 
@@ -68,9 +78,9 @@ import { queryClient } from "../../lib/queryClient";
 // ---------- CREATE ----------
 
 interface BaseResponse<T> {
-  ok: boolean;    // or 'ok'
-  message?: string;
-  data?: T;             // This is where your IDriver goes
+    ok: boolean;    // or 'ok'
+    message?: string;
+    data?: T;             // This is where your IDriver goes
 }
 
 export const useAddDriver = () => {
@@ -82,6 +92,34 @@ export const useAddDriver = () => {
                 checkPermission(currentRole, ["administrator", "correspondent"]);
 
                 const { data } = await Api.post('/api/transport/driver/create', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    }
+                });
+
+                if (!data.ok) throw new Error(data.message || 'Failed to add driver');
+                return data;
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || 'An error occurred';
+                throw new Error(errorMessage);
+            }
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['drivers'] });
+        },
+    });
+};
+
+
+export const useAddDriverV1 = () => {
+    const { currentRole } = useAuthData();
+
+    return useMutation({
+        mutationFn: async (formData: FormData) => {
+            try {
+                checkPermission(currentRole, ["administrator", "correspondent"]);
+
+                const { data } = await Api.post('/api/transport/driver/v1/create', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     }

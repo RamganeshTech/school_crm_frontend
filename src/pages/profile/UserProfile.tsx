@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useGetSingleUser, useUpdateProfileImage, useUpdateUser } from '../../api_services/auth_api/authApi';
-import { useDispatch, useSelector } from 'react-redux';
+import { useGetSingleUser, useUpdateOwnBusId, useUpdateProfileImage, useUpdateUser } from '../../api_services/auth_api/authApi';
+import { useDispatch } from 'react-redux';
 import { Input } from '../../shared/ui/Input';
 import { Button } from '../../shared/ui/Button';
 // import { useToast } from '../../shared/ui/ToastContext';
-import type { RootState } from '../../features/store/store';
 import { toast } from '../../shared/ui/ToastContext';
 import { useGetEmployeeProfileByUserId } from '../../api_services/auth_api/employeeProfileApi';
 // import { HrDetailsTab } from '../userList/user_components/HrDetailsTab';
@@ -13,6 +12,9 @@ import { useGetEmployeeProfileByUserId } from '../../api_services/auth_api/emplo
 import type { EmployeeProfileTabType } from '../userList/UserSingle';
 import { EMPLOYEE_PROFILE_TABS, UserProfileComponents } from '../userList/user_components/UserProfileComponentsGroup';
 import { updateProfileImage } from '../../features/slices/authSlice';
+import { useAuthData } from '../../hooks/useAuthData';
+import { useGetBusDropDown } from '../../api_services/transport_api/busApi';
+import { SearchSelect } from '../../shared/ui/SearchSelect';
 
 // --- Types based on your Mongoose Population ---
 interface UploadedFile {
@@ -66,7 +68,9 @@ export interface UserProfileData {
 
 
 export default function UserProfile() {
-    const { _id, role, schoolId } = useSelector((state: RootState) => state.auth);
+    // const { _id, role, schoolId } = useSelector((state: RootState) => state.auth);
+
+    const { currentRole: role, userId: _id, schoolId } = useAuthData()
 
     const { data: user, isLoading, isError } = useGetSingleUser(_id!);
 
@@ -80,6 +84,14 @@ export default function UserProfile() {
 
     const updateUserMutation = useUpdateUser();
     const updateImageMutation = useUpdateProfileImage();
+    const updateBusIdMutation = useUpdateOwnBusId();
+
+    const { data: buses } = useGetBusDropDown({ schoolId: schoolId! });
+
+    const busOptions = (buses || [])
+        .filter((bus: any) => bus && bus._id)
+        .map((bus: any) => ({ label: bus.registrationNo || 'Unnamed Bus', value: bus._id }));
+
 
     const [showAssignments, setShowAssignments] = useState(true);
 
@@ -91,7 +103,9 @@ export default function UserProfile() {
     const [formData, setFormData] = useState({
         userName: '',
         email: '',
-        phoneNo: ''
+        phoneNo: '',
+        busId: ''
+
     });
 
     const [activeTab, setActiveTab] = useState<EmployeeProfileTabType>('profile');
@@ -119,7 +133,10 @@ export default function UserProfile() {
             setFormData({
                 userName: user.userName || '',
                 email: user.email || '',
-                phoneNo: user.phoneNo || ''
+                phoneNo: user.phoneNo || '',
+                busId: user.busId || ''
+
+
             });
         }
     }, [user, isEditing]);
@@ -139,6 +156,8 @@ export default function UserProfile() {
 
     const isParent = role === 'parent';
     const isTeacher = role === "teacher"
+    const isDriver = role === "driver"
+
     const hasAssignments = user?.assignments && user?.assignments?.length > 0;
 
     const students: Student[] = Array.isArray(user?.studentId)
@@ -167,6 +186,12 @@ export default function UserProfile() {
                 userId: _id!,
                 data: formData
             });
+
+            if (isDriver && formData.busId) {
+                await updateBusIdMutation.mutateAsync(formData.busId);
+            }
+
+
             setIsEditing(false);
             // showToast(`Updated Successfully!`, 'success');
             toast.success("Updated Successfully!");
@@ -430,6 +455,14 @@ export default function UserProfile() {
                                         value={formData.phoneNo}
                                         onChange={handleInputChange}
                                         disabled={updateUserMutation.isPending}
+                                    />
+
+                                    <SearchSelect
+                                        label="Assign Bus"
+                                        options={busOptions}
+                                        value={formData.busId}
+                                        onChange={(opt: any) => setFormData({ ...formData, busId: opt?.value })}
+                                        placeholder="Select a bus"
                                     />
 
                                     <div className="flex items-center gap-3 mt-4">

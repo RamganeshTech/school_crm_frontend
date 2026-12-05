@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../../../features/store/store';
@@ -18,6 +18,8 @@ import {
 import { useGetBusDropDown } from '../../../api_services/transport_api/busApi';
 import { SearchSelect } from '../../../shared/ui/SearchSelect';
 import DriverRoute from './DriverRoute';
+import { useUpdateDriverBusId, useUpdateProfileImage, useUpdateUser } from '../../../api_services/auth_api/authApi';
+import InfoTooltip from '../../../shared/ui/InfoToolTip';
 
 
 export const DRIVER_DOCUMENT_NAMES = [
@@ -36,9 +38,22 @@ export default function DriverSingle() {
     const { schoolId } = useSelector((state: RootState) => state.auth);
 
     // --- API Hooks ---
+    // const { data: driverData, isLoading, isError, refetch } = useGetDriverById(id);
+    // const updateDriverMutation = useUpdateDriver();
+    // const deleteDocAttachmentMutation = useDeleteDriverDocumentAttachment();
+
+
     const { data: driverData, isLoading, isError, refetch } = useGetDriverById(id);
     const updateDriverMutation = useUpdateDriver();
     const deleteDocAttachmentMutation = useDeleteDriverDocumentAttachment();
+    const updateUserMutation = useUpdateUser();
+    const updateImageMutation = useUpdateProfileImage();
+    const updateDriverBusIdMutation = useUpdateDriverBusId();
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Assumes GET driver endpoint populates userId with { _id, userName, email, phoneNo, profileImage, busId }
+    const userId = (driverData?.userId as any)?._id || driverData?.userId;
 
     const { data: busesData } = useGetBusDropDown({ schoolId: schoolId! });
     const busOptions = React.useMemo(() => {
@@ -55,9 +70,14 @@ export default function DriverSingle() {
 
     // --- Local State ---
     const [isEditMode, setIsEditMode] = useState(false);
-    const [photoFile, setPhotoFile] = useState<File | null>(null);
+    // const [photoFile, setPhotoFile] = useState<File | null>(null);
+    // const [formData, setFormData] = useState({
+    //     name: '', phone: '', dateOfBirth: '', joinedDate: '', emergencyContact: '', address: '',
+    //     assignedBusId: ""
+    // });
+
     const [formData, setFormData] = useState({
-        name: '', phone: '', dateOfBirth: '', joinedDate: '', emergencyContact: '', address: '',
+        name: '', email: '', phone: '', dateOfBirth: '', joinedDate: '', emergencyContact: '', address: '',
         assignedBusId: ""
     });
 
@@ -68,17 +88,29 @@ export default function DriverSingle() {
     // --- Sync Data on Load or Cancel ---
     useEffect(() => {
         if (driverData) {
+            // setFormData({
+            //     name: driverData.name || '',
+            //     phone: driverData.phone || '',
+            //     dateOfBirth: driverData.dateOfBirth ? new Date(driverData.dateOfBirth).toISOString().split('T')[0] : '',
+            //     joinedDate: driverData.joinedDate ? new Date(driverData.joinedDate).toISOString().split('T')[0] : '',
+            //     emergencyContact: driverData.emergencyContact || '',
+            //     address: driverData.address || '',
+            //     assignedBusId: (driverData.assignedBusId as any)?._id || driverData.assignedBusId || '',
+
+            // });
+            // setPhotoFile(null);
+
             setFormData({
-                name: driverData.name || '',
-                phone: driverData.phone || '',
+                name: (driverData.userId as any)?.userName || '',
+                email: (driverData.userId as any)?.email || '',
+                phone: (driverData.userId as any)?.phoneNo || '',
                 dateOfBirth: driverData.dateOfBirth ? new Date(driverData.dateOfBirth).toISOString().split('T')[0] : '',
                 joinedDate: driverData.joinedDate ? new Date(driverData.joinedDate).toISOString().split('T')[0] : '',
                 emergencyContact: driverData.emergencyContact || '',
                 address: driverData.address || '',
-                assignedBusId: (driverData.assignedBusId as any)?._id || driverData.assignedBusId || '',
+                assignedBusId: (driverData.userId as any)?.busId?._id || (driverData.userId as any)?.busId || '',
 
             });
-            setPhotoFile(null);
 
             // Map the 6 standard documents and merge with existing DB data
             const mergedDocs = DRIVER_DOCUMENT_NAMES.map((docName, index) => {
@@ -117,10 +149,46 @@ export default function DriverSingle() {
     };
 
 
+    // const handleSelectChange = (key: string, value: string) => {
+    //     setFormData(prev => ({ ...prev, [key]: value }));
+    // };
+
+
+
+    // // --- Save Handler ---
+    // const handleSave = async () => {
+
     const handleSelectChange = (key: string, value: string) => {
         setFormData(prev => ({ ...prev, [key]: value }));
     };
 
+    // --- Profile Picture Handler (updates immediately, independent of Save) ---
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            toast.error("Please select a valid image file (JPG, PNG, etc.)");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("Image size should be less than 5MB");
+            return;
+        }
+
+        try {
+            await updateImageMutation.mutateAsync({ userId: userId!, file });
+            toast.success("Profile picture updated successfully!");
+            refetch();
+        } catch (error: any) {
+            toast.error(error.message || "Failed to update profile picture");
+        } finally {
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
 
 
     // --- Save Handler ---
@@ -139,18 +207,31 @@ export default function DriverSingle() {
                 return;
             }
 
+            // const payload = new FormData();
+            // payload.append('schoolId', schoolId!);
+
+            // // 1. Text Fields
+            // Object.entries(formData).forEach(([key, value]) => {
+            //     if (value) payload.append(key, value);
+            // });
+
+            // // 2. Profile Photo
+            // if (photoFile) payload.append('photo', photoFile);
+
+            // // 3. Documents Metadata & Files
+
             const payload = new FormData();
             payload.append('schoolId', schoolId!);
 
-            // 1. Text Fields
-            Object.entries(formData).forEach(([key, value]) => {
+            // 1. Driver-only text fields (name/email/phone/bus live on the User model now)
+            const driverOnlyFields = ['dateOfBirth', 'joinedDate', 'emergencyContact', 'address'] as const;
+            driverOnlyFields.forEach((key) => {
+                const value = formData[key];
                 if (value) payload.append(key, value);
             });
 
-            // 2. Profile Photo
-            if (photoFile) payload.append('photo', photoFile);
+            // 2. Documents Metadata & Files
 
-            // 3. Documents Metadata & Files
             // Filter to only send documents that have actual data (new files, details, or an expiry date)
             const activeDocs = documentForms.filter(doc =>
                 (doc.newFiles && doc.newFiles.length > 0) ||
@@ -189,7 +270,38 @@ export default function DriverSingle() {
                 });
             }
 
+            // await updateDriverMutation.mutateAsync({ id: id!, formData: payload });
+            // toast.success("Profile Updated Successfully!");
+            // setIsEditMode(false);
+            // refetch();
+
+            const originalUser = driverData?.userId as any;
+
+            const nameChanged = formData.name !== (originalUser?.userName || '');
+            const emailChanged = formData.email !== (originalUser?.email || '');
+            const phoneChanged = formData.phone !== (originalUser?.phoneNo || '');
+
+            if (nameChanged || emailChanged || phoneChanged) {
+                await updateUserMutation.mutateAsync({
+                    userId: userId!,
+                    data: {
+                        userName: formData.name,
+                        email: formData.email,
+                        phoneNo: formData.phone
+                    }
+                });
+            }
+
+            const originalBusId = originalUser?.busId?._id || originalUser?.busId || '';
+            if (formData.assignedBusId !== originalBusId) {
+                await updateDriverBusIdMutation.mutateAsync({
+                    userId: userId!,
+                    data: { busId: formData.assignedBusId }
+                });
+            }
+
             await updateDriverMutation.mutateAsync({ id: id!, formData: payload });
+
             toast.success("Profile Updated Successfully!");
             setIsEditMode(false);
             refetch();
@@ -256,7 +368,7 @@ export default function DriverSingle() {
                 {/* LEFT COLUMN: Photo & Quick Stats */}
                 <div className="flex flex-col gap-4">
                     <div className="bg-surface rounded-xl border border-border p-6 flex flex-col items-center text-center shadow-sm">
-                        <div className="relative w-32 h-32 rounded-full border-4 border-background shadow-md overflow-hidden bg-primary-soft mb-4 flex items-center justify-center text-primary text-3xl font-bold">
+                        {/* <div className="relative w-32 h-32 rounded-full border-4 border-background shadow-md overflow-hidden bg-primary-soft mb-4 flex items-center justify-center text-primary text-3xl font-bold">
                             {photoFile ? (
                                 <img src={URL.createObjectURL(photoFile)} alt="Preview" className="w-full h-full object-cover" />
                             ) : driverData.photo?.url ? (
@@ -278,7 +390,41 @@ export default function DriverSingle() {
                         )}
 
                         <h3 className="text-lg font-bold text-foreground">{driverData.name}</h3>
-                        <p className="text-sm text-muted">{driverData.phone}</p>
+                        <p className="text-sm text-muted">{driverData.phone}</p> */}
+
+                        <div className="relative w-32 h-32 rounded-full border-4 border-background shadow-md overflow-hidden bg-primary-soft mb-4 flex items-center justify-center text-primary text-3xl font-bold">
+                            {(driverData.userId as any)?.profileImage?.url ? (
+                                <img src={(driverData.userId as any).profileImage.url} alt="Profile" className="w-full h-full object-cover" />
+                            ) : (
+                                ((driverData.userId as any)?.userName)?.charAt(0)
+                            )}
+
+                            {updateImageMutation.isPending && (
+                                <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] flex items-center justify-center">
+                                    <i className="fas fa-circle-notch fa-spin text-primary text-xl"></i>
+                                </div>
+                            )}
+                        </div>
+
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={updateImageMutation.isPending}
+                            className="mb-4 text-[11px] font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1.5 bg-background px-3 py-1.5 rounded-full border border-border shadow-sm disabled:opacity-50"
+                        >
+                            <i className="fas fa-camera text-muted"></i>
+                            {updateImageMutation.isPending ? 'Uploading...' : 'Change Picture'}
+                        </button>
+
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            accept="image/jpeg, image/png, image/webp"
+                            onChange={handleImageUpload}
+                        />
+
+                        <h3 className="text-lg font-bold text-foreground">{(driverData.userId as any)?.userName}</h3>
+                        <p className="text-sm text-muted">{(driverData.userId as any)?.phoneNo}</p>
 
                         <span className={`mt-3 px-3 py-1 rounded-full text-xs font-bold ${driverData.status === 'active' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
                             }`}>
@@ -297,13 +443,48 @@ export default function DriverSingle() {
                         </h4>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-                            <InfoField label="Full Name" isEdit={isEditMode}>
+                            {/* <InfoField label="Full Name" isEdit={isEditMode}>
                                 {isEditMode ? <Input id="name" value={formData.name} onChange={handleInputChange} /> : <p className="font-medium text-foreground">{driverData.name}</p>}
                             </InfoField>
 
                             <InfoField label="Phone Number" isEdit={isEditMode}>
                                 {isEditMode ? <Input id="phone" value={formData.phone} onChange={handleInputChange} /> : <p className="font-medium text-foreground">{driverData.phone}</p>}
+                            </InfoField> */}
+
+                            <InfoField label="Full Name" isEdit={isEditMode}>
+                                {isEditMode ? <Input id="name" value={formData.name} onChange={handleInputChange} /> : <p className="font-medium text-foreground">{(driverData.userId as any)?.userName || 'N/A'}</p>}
                             </InfoField>
+
+
+                            <InfoField
+                                label="Email"
+                                isEdit={isEditMode}
+                                tooltip={isEditMode && (
+                                    <InfoTooltip
+                                        iconSize={14}
+                                        description="Changing this won't notify the driver automatically. Please inform them of the new email yourself."
+                                    />
+                                )}
+                            >
+                                {isEditMode ? <Input id="email" type="email" value={formData.email} onChange={handleInputChange} /> : <p className="font-medium text-foreground">{(driverData.userId as any)?.email || 'N/A'}</p>}
+                            </InfoField>
+
+
+
+
+                            <InfoField
+                                label="Phone Number"
+                                isEdit={isEditMode}
+                                tooltip={isEditMode && (
+                                    <InfoTooltip
+                                        iconSize={14}
+                                        description="Changing this won't notify the driver automatically. Please inform them of the new phone number yourself."
+                                    />
+                                )}
+                            >
+                                {isEditMode ? <Input id="phone" value={formData.phone} onChange={handleInputChange} maxLength={10} /> : <p className="font-medium text-foreground">{(driverData.userId as any)?.phoneNo || 'N/A'}</p>}
+                            </InfoField>
+
 
                             <InfoField label="Date of Birth" isEdit={isEditMode}>
                                 {isEditMode ? <Input id="dateOfBirth" type="date" value={formData.dateOfBirth} onChange={handleInputChange} /> : <p className="font-medium text-foreground">{driverData.dateOfBirth ? new Date(driverData.dateOfBirth).toLocaleDateString() : 'N/A'}</p>}
@@ -325,10 +506,21 @@ export default function DriverSingle() {
                                         onChange={(opt) => handleSelectChange('assignedBusId', String(opt.value))}
                                         placeholder="Search & Assign Bus..."
                                     />
+                                    // ) : (
+                                    //     <p className="font-medium text-foreground">
+                                    //         {
+                                    //             (driverData.assignedBusId as any)?.busNumber ||
+                                    //             busOptions.find((opt: any) => opt.value === formData.assignedBusId)?.label ||
+                                    //             'Not Assigned'
+                                    //         }
+                                    //     </p>
+                                    // )}
+
                                 ) : (
                                     <p className="font-medium text-foreground">
                                         {
-                                            (driverData.assignedBusId as any)?.busNumber ||
+                                            // ((driverData.userId as any)?.busId as any)?.busNumber ||
+                                            ((driverData.userId as any)?.busId as any)?.registrationNo ||
                                             busOptions.find((opt: any) => opt.value === formData.assignedBusId)?.label ||
                                             'Not Assigned'
                                         }
@@ -473,9 +665,19 @@ export default function DriverSingle() {
 }
 
 // Small UI Helper for Grid Alignment
-const InfoField = ({ label, isEdit, children }: { label: string, isEdit: boolean, children: React.ReactNode }) => (
+// const InfoField = ({ label, isEdit, children }: { label: string, isEdit: boolean, children: React.ReactNode }) => (
+//     <div className={`flex flex-col ${isEdit ? 'gap-1' : 'gap-0.5'}`}>
+//         <label className="text-xs font-medium text-muted uppercase tracking-wide">{label}</label>
+//         {children}
+//     </div>
+// );
+
+const InfoField = ({ label, isEdit, tooltip, children }: { label: string, isEdit: boolean, tooltip?: React.ReactNode, children: React.ReactNode }) => (
     <div className={`flex flex-col ${isEdit ? 'gap-1' : 'gap-0.5'}`}>
-        <label className="text-xs font-medium text-muted uppercase tracking-wide">{label}</label>
+        <div className="flex items-center gap-1.5">
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">{label}</label>
+            {tooltip}
+        </div>
         {children}
     </div>
 );

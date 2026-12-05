@@ -58,7 +58,7 @@ const DriverMain = () => {
 
     // --- Modal State (To be passed to the separate component later) ---
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingDriver, setEditingDriver] = useState<any | null>(null);
+    // const [editingDriver, setEditingDriver] = useState<any | null>(null);
 
     // --- Permissions ---
     const { isParent, isPrincipal, isVicePrincipal, isCorrespondent, isAdmin, isTeacher } = useRoleCheck();
@@ -96,7 +96,7 @@ const DriverMain = () => {
     };
 
     const openCreateForm = () => {
-        setEditingDriver(null);
+        // setEditingDriver(null);
         setIsFormOpen(true);
     };
 
@@ -198,8 +198,8 @@ const DriverMain = () => {
                                         type="button"
                                         onClick={() => setFilters(prev => ({ ...prev, unassigned: '' }))}
                                         className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all duration-200 ${filters.unassigned === ''
-                                                ? 'bg-primary text-white shadow-md'
-                                                : 'bg-background border border-border text-muted hover:bg-surface hover:text-foreground'
+                                            ? 'bg-primary text-white shadow-md'
+                                            : 'bg-background border border-border text-muted hover:bg-surface hover:text-foreground'
                                             }`}
                                     >
                                         All Drivers
@@ -208,8 +208,8 @@ const DriverMain = () => {
                                         type="button"
                                         onClick={() => setFilters(prev => ({ ...prev, unassigned: 'true' }))}
                                         className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all duration-200 ${filters.unassigned === 'true'
-                                                ? 'bg-primary text-white shadow-md'
-                                                : 'bg-background border border-border text-muted hover:bg-surface hover:text-foreground'
+                                            ? 'bg-primary text-white shadow-md'
+                                            : 'bg-background border border-border text-muted hover:bg-surface hover:text-foreground'
                                             }`}
                                     >
                                         Unassigned (No Bus)
@@ -301,15 +301,15 @@ const DriverMain = () => {
                                         <Td className="whitespace-normal">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-sm shrink-0 border border-primary/20 overflow-hidden">
-                                                    {driver.photo?.url ? (
-                                                        <img src={driver.photo?.url} alt="profile" className="w-full h-full object-cover" />
+                                                    {driver.userId?.profileImage?.url ? (
+                                                        <img src={driver.userId.profileImage.url} alt="profile" className="w-full h-full object-cover" />
                                                     ) : (
-                                                        driver.name?.charAt(0).toUpperCase() || 'D'
+                                                        driver.userId?.userName?.charAt(0).toUpperCase() || 'D'
                                                     )}
                                                 </div>
                                                 <div className="min-w-0">
                                                     <p className="font-semibold text-foreground break-words leading-tight">
-                                                        {driver.name}
+                                                        {driver.userId?.userName || 'N/A'}
                                                     </p>
 
                                                 </div>
@@ -319,7 +319,7 @@ const DriverMain = () => {
                                         {/* License Details */}
                                         <Td>
                                             <p className="text-sm font-medium text-foreground">
-                                                {driver.assignedBusId?.registrationNo || 'Not Assigned'}
+                                                {driver.userId?.busId?.registrationNo || 'Not Assigned'}
                                             </p>
                                             {/* <p className="text-xs text-muted mt-0.5">
                                                 Type: {driver.licenseType || 'Unknown'}
@@ -335,15 +335,15 @@ const DriverMain = () => {
 
                                         <Td>
                                             <p className="text-xs text-muted truncate mt-0.5">
-                                                {driver?.phone || 'No Contact'} <br />
+                                                {driver.userId?.phoneNo || 'No Contact'} <br />
                                                 {driver?.emergencyContact || 'No Contact'}
                                             </p>
                                         </Td>
 
                                         <Td>
                                             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border shadow-sm ${driver.status === 'active' ? 'bg-success/10 border-success/20 text-success' :
-                                                    driver.status === 'on_leave' ? 'bg-warning/10 border-warning/20 text-warning' :
-                                                        'bg-danger/10 border-danger/20 text-danger'
+                                                driver.status === 'on_leave' ? 'bg-warning/10 border-warning/20 text-warning' :
+                                                    'bg-danger/10 border-danger/20 text-danger'
                                                 }`}>
                                                 <i className="fas fa-circle text-[8px]"></i>
                                                 {driver.status ? driver.status.replace('_', ' ').toUpperCase() : 'UNKNOWN'}
@@ -369,7 +369,8 @@ const DriverMain = () => {
                                                         variant="danger"
                                                         size={deleteDriverMutation.isPending ? "sm" : "icon"}
                                                         className="hover:text-danger hover:bg-danger/10 text-danger"
-                                                        onClick={() => handleDelete(driver._id, driver.name)}
+                                                        // onClick={() => handleDelete(driver._id, driver.name)}
+                                                        onClick={() => handleDelete(driver._id, driver.userId?.userName)}
                                                         isLoading={deleteDriverMutation.isPending && deleteDriverMutation.variables === driver._id}
                                                         title="Delete Driver"
                                                     >
@@ -402,11 +403,16 @@ const DriverMain = () => {
 
             {/* --- Modals --- */}
 
-            <DriverFormModal
+            {/* <DriverFormModal
                 isOpen={isFormOpen}
                 onClose={() => setIsFormOpen(false)}
                 driverData={editingDriver}
-            />
+            /> */}
+
+                        <DriverFormModal
+                isOpen={isFormOpen}
+                onClose={() => setIsFormOpen(false)}
+            />  
 
         </div>
     );
