@@ -1,5 +1,14 @@
 
 
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useAuthData } from "../../hooks/useAuthData";
+import { checkPermission } from "../../utils/utils";
+import { Api } from "../../lib/api";
+import { queryClient } from "../../lib/queryClient";
+// Assume these match your project's import paths
+
+
+
 export type StatutoryDocStatus = "valid" | "expiring_soon" | "expired";
 export type BusOperationalStatus = "active" | "in_service" | "on_trip" | "inactive";
 export type FuelType = "diesel" | "petrol" | "cng" | "electric";
@@ -49,14 +58,6 @@ export interface IBusFilters {
     schoolId: string;
     operationalStatus?: BusOperationalStatus;
 }
-
-
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { useAuthData } from "../../hooks/useAuthData";
-import { checkPermission } from "../../utils/utils";
-import { Api } from "../../lib/api";
-import { queryClient } from "../../lib/queryClient";
-// Assume these match your project's import paths
 
 
 interface BaseResponse<T> {

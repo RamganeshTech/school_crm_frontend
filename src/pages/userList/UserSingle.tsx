@@ -15,6 +15,8 @@ import {
 } from '../../api_services/auth_api/employeeProfileApi';
 import { EMPLOYEE_PROFILE_TABS, UserProfileComponents } from './user_components/UserProfileComponentsGroup';
 import { useGetBusDropDown } from '../../api_services/transport_api/busApi';
+import { TypeBadge } from '../transport_pages/driver_substitute_pages/DriverSubstitute';
+import { formatDate } from '../../utils/utils';
 
 
 // type TabType = 'profile' | 'details' | 'documents';
@@ -294,7 +296,7 @@ export default function UserSingle() {
                                         value={userFormData.busId}
                                         onChange={(opt: any) => setUserFormData({ ...userFormData, busId: opt?.value })}
                                         placeholder="Select a bus"
-                                    /> 
+                                    />
                                 )}
                             </div>
                             <div className="pt-4 border-t border-border flex justify-end gap-3">
@@ -308,8 +310,27 @@ export default function UserSingle() {
                             <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Role Configuration</p><p className="font-medium text-foreground">{formatRole(userDetails.role)}</p></div>
                             <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Email Address</p><p className="font-medium text-foreground">{userDetails.email || '-'}</p></div>
                             <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Phone Number</p><p className="font-medium text-foreground">{userDetails.phoneNo || '-'}</p></div>
-                            {userDetails.role === 'driver' && (
+                            {/* {userDetails.role === 'driver' && (
                                 <div><p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Assigned Bus</p><p className="font-medium text-foreground">{userDetails.busId?.registrationNo || '-'}</p></div>
+                            )} */}
+
+                            {userDetails.role === 'driver' && (
+                                <div>
+                                    <p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Assigned Bus</p>
+                                    <p className="font-medium text-foreground flex items-center gap-2">
+                                        {userDetails.currentBusId?.registrationNo || '-'}
+                                        {(userDetails.assignmentType === 'self_switch' || userDetails.assignmentType === 'substitute') && (
+                                            <TypeBadge type={userDetails.assignmentType} />
+                                        )}
+                                    </p>
+                                    {(userDetails.assignmentType === 'self_switch' || userDetails.assignmentType === 'substitute') && (
+                                        <p className="text-xs text-muted mt-1">
+                                            Default: {userDetails.busId?.registrationNo || '-'}
+                                            {userDetails.todaysAssignment?.validTo &&
+                                                ` · till ${formatDate(userDetails.todaysAssignment.validTo, { fallback: '-' })}`}
+                                        </p>
+                                    )}
+                                </div>
                             )}
                         </div>
                     )}

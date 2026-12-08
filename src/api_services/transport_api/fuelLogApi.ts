@@ -237,3 +237,37 @@ export const useGetFuelLogAnalytics = (params: FuelAnalyticsParams) => {
         enabled: !!params.schoolId,
     });
 };
+
+
+// --- Hook: Get Bus Fuel Analytics (Query) ---
+export const useGetBusFuelAnalytics = (
+    busId: string | undefined,
+    params?: { rangeType?: string; startDate?: string; endDate?: string }
+) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['busFuelAnalytics', busId, params],
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, [
+                    "correspondent", "administrator", "principal", "viceprincipal"
+                ]);
+
+                const { data } = await Api.get(`/api/transport/fuellog/analytics/bus/${busId}`, {
+                    params
+                });
+
+                if (data.ok) {
+                    return data.data;
+                } else {
+                    throw new Error(data.message || 'Failed to fetch bus fuel analytics');
+                }
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+                throw new Error(errorMessage, { cause: error });
+            }
+        },
+        enabled: !!busId,
+    });
+};

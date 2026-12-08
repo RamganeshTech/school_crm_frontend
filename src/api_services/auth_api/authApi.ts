@@ -5,6 +5,7 @@ import { checkPermission } from '../../utils/utils';
 import { queryClient } from '../../lib/queryClient';
 import { useAuthData } from '../../hooks/useAuthData';
 import { AUTH_CHECK_ROLES } from '../../constants/constants';
+import type { AssignmentType } from '../transport_api/busAssignmentApi';
 // import { Api } from '../lib/api';
 
 interface LoginParams {
@@ -264,6 +265,8 @@ export const useUpdateDriverBusId = () => {
 };
 
 
+
+//  not used 
 export const useUpdateOwnBusId = () => {
   const { currentRole } = useAuthData();
 
@@ -273,6 +276,34 @@ export const useUpdateOwnBusId = () => {
         checkPermission(currentRole, ["driver"]);
 
         const { data } = await Api.put<BaseResponse>(`/api/user/driver-only/update-bus/`, {busId});
+
+        if (data.ok) {
+          return data;
+        } else {
+          throw new Error(data.message || 'Update failed');
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(errorMessage, { cause: error });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+    },
+  });
+};
+
+
+
+export const useUpdateOwnBusIdV1 = () => {
+  const { currentRole } = useAuthData();
+
+  return useMutation({
+    mutationFn: async (busId: string) => {
+      try {
+        checkPermission(currentRole, ["driver"]);
+
+        const { data } = await Api.put<BaseResponse>(`/api/user/v1/driver-only/update-bus/`, {busId});
 
         if (data.ok) {
           return data;
@@ -483,3 +514,44 @@ export const useGetParentStudents = ({ userId }: { userId: string }) => {
 
 
 
+
+
+// ---------- GET USER DROPDOWN BY ROLE ----------
+
+export interface IUserDropDownItem extends Record<string, any> {
+    _id: string;
+    userName: string;
+    role: UserRole;
+    busId?: string | null;
+    assignmentType?: AssignmentType | "default" | "unassigned";
+}
+
+interface DropDownResponse<T> {
+    ok: boolean;
+    message?: string;
+    data?: T;
+}
+
+export const useGetUserDropDownByRole = ({schoolId, role}:{schoolId?: string, role?: UserRole | "all"}) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['users', 'drop-down', schoolId, role],
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, ["correspondent", "principal", "administrator", "viceprincipal"]);
+
+                const { data } = await Api.get<DropDownResponse<IUserDropDownItem[]>>(
+                    `/api/user/drop-down/users/${schoolId}/${role}`
+                );
+
+                if (!data.ok) throw new Error(data.message || 'Failed to fetch users dropdown');
+                return data.data as IUserDropDownItem[];
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || 'An error occurred';
+                throw new Error(errorMessage);
+            }
+        },
+        enabled: !!schoolId && !!role,
+    });
+};

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useGetSingleUser, useUpdateOwnBusId, useUpdateProfileImage, useUpdateUser } from '../../api_services/auth_api/authApi';
+import { useGetSingleUser, useUpdateOwnBusIdV1, useUpdateProfileImage, useUpdateUser } from '../../api_services/auth_api/authApi';
 import { useDispatch } from 'react-redux';
 import { Input } from '../../shared/ui/Input';
 import { Button } from '../../shared/ui/Button';
@@ -15,6 +15,8 @@ import { updateProfileImage } from '../../features/slices/authSlice';
 import { useAuthData } from '../../hooks/useAuthData';
 import { useGetBusDropDown } from '../../api_services/transport_api/busApi';
 import { SearchSelect } from '../../shared/ui/SearchSelect';
+import { TypeBadge } from '../transport_pages/driver_substitute_pages/DriverSubstitute';
+import { formatDate } from '../../utils/utils';
 
 // --- Types based on your Mongoose Population ---
 interface UploadedFile {
@@ -84,7 +86,8 @@ export default function UserProfile() {
 
     const updateUserMutation = useUpdateUser();
     const updateImageMutation = useUpdateProfileImage();
-    const updateBusIdMutation = useUpdateOwnBusId();
+    // const updateBusIdMutation = useUpdateOwnBusId();
+    const updateBusIdMutation = useUpdateOwnBusIdV1();
 
     const { data: buses } = useGetBusDropDown({ schoolId: schoolId! });
 
@@ -418,6 +421,35 @@ export default function UserProfile() {
                                             <i className="fas fa-phone w-4 text-center"></i>
                                             <span className="text-foreground">{user.phoneNo || 'N/A'}</span>
                                         </div>
+
+                                        {/* {isDriver && (
+                                            <div className="flex items-center gap-3 text-muted text-sm">
+                                                <i className="fas fa-bus w-4 text-center"></i>
+                                                <span className="text-foreground">
+                                                    {user.busId?.registrationNo || 'No Bus Assigned'}
+                                                </span>
+                                            </div>
+                                        )} */}
+
+                                        {user.role === 'driver' && (
+                                            <div>
+                                                <p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Assigned Bus</p>
+                                                <p className="font-medium text-foreground flex items-center gap-2">
+                                                    {user.currentBusId?.registrationNo || '-'}
+                                                    {(user.assignmentType === 'self_switch' || user.assignmentType === 'substitute') && (
+                                                        <TypeBadge type={user.assignmentType} />
+                                                    )}
+                                                </p>
+                                                {(user.assignmentType === 'self_switch' || user.assignmentType === 'substitute') && (
+                                                    <p className="text-xs font-semibold text-muted mt-1">
+                                                        Default: {user.busId?.registrationNo || '-'}
+                                                        {user.todaysAssignment?.validTo &&
+                                                            ` · till ${formatDate(user.todaysAssignment.validTo, { fallback: '-' })}`}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+
                                     </div>
                                 </>
                             ) : (

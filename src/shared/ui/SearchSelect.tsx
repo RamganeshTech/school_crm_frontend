@@ -58,7 +58,8 @@ export const SearchSelect: React.FC<SearchSelectProps> = ({
   // 🛑 THE FIX: If they haven't typed a new search query yet, show ALL options
   const filteredOptions = isSearchJustSelectedValue
     ? options
-    : options.filter(opt => opt.label.toLowerCase().includes(search.toLowerCase()));
+    // : options.filter(opt => opt.label.toLowerCase().includes(search.toLowerCase()));
+   : options.filter(opt => (opt?.label ?? '').toLowerCase().includes((search ?? '').toLowerCase()))
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!isOpen) {

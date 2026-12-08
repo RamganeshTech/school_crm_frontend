@@ -7,6 +7,11 @@ import { SocketProvider } from './lib/SocketContext';
 import { DashboardHomeRedirect } from './pages/Dashboard/DashboardRedirect';
 const DownloadSection = lazy(() => import( './pages/download_app/DownloadSection'));
 import StudentModuleGuard from './shared/components/StudentModuleGuard';
+import DriverSubstitute from './pages/transport_pages/driver_substitute_pages/DriverSubstitute';
+import GeoFence from './pages/transport_pages/geoFence_pages/GeoFence';
+import AllBusLive from './pages/transport_pages/allBusLive_pages/AllBusLive';
+import TransportDetection from './pages/transport_pages/transportDetection_pages/TransportDetection';
+import FleetIntelligence from './pages/transport_pages/fleetInterlligence_pages/FleetIntelligence';
 const BusTrackerMain = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerMain'));
 const BusTrackerParent = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerParent'));
 const TermsAndConditions = lazy(() => import('./pages/confidentials/termsAndConditons/TermsAndConditions'));
@@ -419,7 +424,11 @@ function App() {
                   <Route path="routes" element={<BusRouteMain />} >
                     <Route path="single/:routeId" element={<BusRouteSingle />} />
                   </Route>
-                  {/* <Route path="bus-tracker" element={<BusTrackerMain />} /> */}
+                  <Route path="driver-substitution" element={<DriverSubstitute />} />
+                  <Route path="geofence" element={<GeoFence />} />
+                  <Route path="all-bus-live" element={<AllBusLive />} />
+                  <Route path="detection-rules" element={<TransportDetection />} />
+                  <Route path="fleet-intelligence" element={<FleetIntelligence />} />
 
 
                   <Route path="user-list" element={<UserListMain />} >

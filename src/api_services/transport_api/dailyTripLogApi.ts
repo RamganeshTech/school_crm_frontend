@@ -251,3 +251,38 @@ export const useDeleteDailyTripLog = () => {
         },
     });
 };
+
+
+// --- Hook: Get Bus Trip Analytics (Query) ---
+export const useGetBusTripAnalytics = (
+    busId: string | undefined,
+    params?: { rangeType?: string; startDate?: string; endDate?: string }
+) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['busTripAnalytics', busId, params],
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, [
+                    "correspondent", "administrator", "principal", "viceprincipal"
+                ]);
+
+                const { data } = await Api.get(`/api/transport/dailytriplog/analytics/bus/${busId}`, {
+                    params
+                });
+
+                if (data.ok) {
+                    return data.data;
+                } else {
+                    throw new Error(data.message || 'Failed to fetch bus trip analytics');
+                }
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+                throw new Error(errorMessage, { cause: error });
+            }
+        },
+        enabled: !!busId,
+    });
+};
+

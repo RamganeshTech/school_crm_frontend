@@ -14,7 +14,7 @@ interface BusTrackerProps {
     busId: string;
 }
 
-const PING_INTERVAL_MS = 5000; // throttle: send at most once every 5 seconds
+const PING_INTERVAL_MS = 8000; // throttle: send at most once every 8 seconds
 
 export default function BusTracker({ busId }: BusTrackerProps) {
     const { schoolId } = useSelector((state: RootState) => state.auth);
@@ -29,7 +29,7 @@ export default function BusTracker({ busId }: BusTrackerProps) {
     const [locationError, setLocationError] = useState<string | null>(null);
     const [isStartingTrip, setIsStartingTrip] = useState(false);
 
-    const { data: liveLocationData,  } = useLiveBusLocation(busId);
+    const { data: liveLocationData, } = useLiveBusLocation(busId);
 
     const startTripMutation = useStartTrip();
     const endTripMutation = useEndTrip();
@@ -123,24 +123,6 @@ export default function BusTracker({ busId }: BusTrackerProps) {
         };
     }, [tripStatus, tripId, socket, isConnected, busId]);
 
-    // const handleStartTrip = async () => {
-    //     try {
-    //         const response = await startTripMutation.mutateAsync({
-    //             payload: {
-    //                 schoolId: schoolId!,
-    //                 busId,
-    //                 enteredBy: userId!,
-    //                 academicYear: currentAcademicYear,
-    //             },
-    //         });
-
-    //         setTripId(response.tripId);
-    //         setTripStatus("ongoing");
-    //         toast.success("Trip Started Successfully!");
-    //     } catch (error: any) {
-    //         toast.error(error.message || "Failed to start trip");
-    //     }
-    // };
 
 
     const handleStartTrip = async () => {
@@ -227,10 +209,11 @@ export default function BusTracker({ busId }: BusTrackerProps) {
                     onClick={handleStartTrip}
                     // isLoading={startTripMutation.isPending || isLiveLoading}
                     isLoading={isStartingTrip}
-                    disabled={isStartingTrip}
+                    // disabled={isStartingTrip}
+                    disabled={isStartingTrip || tripStatus === "ongoing"}
 
-                    // disabled={isLiveLoading || tripStatus === "ongoing" || tripStatus === "ended"}
-                    // disabled={isLiveLoading || tripStatus === "ongoing"}
+                // disabled={isLiveLoading || tripStatus === "ongoing" || tripStatus === "ended"}
+                // disabled={isLiveLoading || tripStatus === "ongoing"}
                 >
                     Start Trip
                 </Button>

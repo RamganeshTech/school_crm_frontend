@@ -20,6 +20,7 @@ import { useLiveBusLocation } from '../../../api_services/transport_api/location
 import LiveBusTrackingMap from '../busTracker_pages/LiveBusTrackingMap';
 import TripRouteHistoryMap from '../busTracker_pages/TripRouteHistoryMap';
 import { useRoleCheck } from '../../../hooks/useRoleCheck';
+import TripRouteHistoryPlayerMap from '../busTracker_pages/TripRouteHistoryPlayerMap';
 
 interface DailyTripLogModalProps {
     isOpen: boolean;
@@ -387,6 +388,17 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                             tripId={logId}
                                             schoolId={schoolId!}
                                         />
+                                    </div>
+                                </div>
+                            )}
+
+                            {logId && !isThisTripLive && canShowRouteTrackHistory && (
+                                <div className="mt-4">
+                                    <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
+                                        Route Travelled Player
+                                    </label>
+                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
+                                       <TripRouteHistoryPlayerMap tripId={logId} schoolId={schoolId!} />
                                     </div>
                                 </div>
                             )}

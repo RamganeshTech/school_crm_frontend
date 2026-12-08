@@ -18,6 +18,7 @@ import {
 } from '../../../api_services/transport_api/busApi';
 import { useGetDriverDropDown } from '../../../api_services/transport_api/driverApi';
 import { operationalOptions } from './BusCreateModel';
+import BusAnalyticsMain from '../dashboard/busAnalytics_pages/BusAnalyticsMain';
 
 // Fixed set — every bus must have exactly these 5 statutory documents
 const ALLOWED_BUS_DOCUMENT_NAMES = [
@@ -451,6 +452,9 @@ export default function BusSingle() {
                     ))}
                 </div>
             </div>
+
+
+            <BusAnalyticsMain busId={id!} />  
         </div>
     );
 }

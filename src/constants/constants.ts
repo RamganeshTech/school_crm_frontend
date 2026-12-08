@@ -47,7 +47,7 @@ export const AUTH_CHECK_ROLES: ValidUserRole[] = [
 ];
 
 
-export const AUTH_ROLE_WITHOUT_DRIVER  = AUTH_CHECK_ROLES.filter(m=> m !== "driver")
+export const AUTH_ROLE_WITHOUT_DRIVER = AUTH_CHECK_ROLES.filter(m => m !== "driver")
 
 export const STAFF_ALL: UserRole[] = [
     "correspondent",
@@ -331,7 +331,37 @@ export const baseManagementMenu: MenuItem[] = [
                 name: "Bus Tracker",
                 path: "/dashboard/bus-tracker",
                 icon: "fas fa-location"
-            }
+            },
+            {
+                name: "Driver Substitution",
+                path: "/dashboard/driver-substitution",
+                icon: "fas fa-right-left"
+            },
+            {
+                name: "GeoFences",
+                path: "/dashboard/geofence",
+                icon: "fas fa-location-dot"
+            },
+            {
+                name: "Live Fleet",
+                path: "/dashboard/all-bus-live",
+                icon: "fas fa-satellite-dish"
+            },
+            {
+                name: "Detection Rules",
+                path: "/dashboard/detection-rules",
+                icon: "fas fa-sliders-h"
+            },
+             {
+                name: "Fleet Intelligence",
+                path: "/dashboard/fleet-intelligence",
+                icon: "fas fa-chart-pie"
+            },
+
+            
+
+
+
 
 
         ]
