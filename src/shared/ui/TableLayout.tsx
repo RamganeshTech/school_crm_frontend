@@ -41,8 +41,9 @@ export const Tr: React.FC<{ children: React.ReactNode; className?: string; onCli
   </tr>
 );
 
-export const Td: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <td 
-  className={`px-6 py-4 text-sm text-content ${className}`}
+export const Td: React.FC<{ children: React.ReactNode; className?: string; colSpan?: number }> = ({ children, className = '', colSpan }) => (
+  <td
+    colSpan={colSpan}
+    className={`px-6 py-4 text-sm text-content ${className}`}
   >{children}</td>
 );

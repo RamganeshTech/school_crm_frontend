@@ -67,7 +67,7 @@
 //         if (isOpen) {
 //             setFormDataState(initialFormState);
 //             setPhotoFile(null);
-          
+
 //         //     // Generate empty slots for the 6 default documents
 //             const defaultDocs = DRIVER_DOCUMENT_NAMES.map((docName, index) => ({
 //                 id: `new_${index}`,
@@ -187,13 +187,13 @@
 //                         documentName: doc.documentName,
 //                         status: 'valid' // Defaulting as per backend
 //                     };
-                    
+
 //                     if (doc.detail) payloadDoc.detail = doc.detail;
 //                     if (doc.expiryDate) payloadDoc.expiryDate = doc.expiryDate;
 
 //                     return payloadDoc;
 //                 });
-                
+
 //                 payload.append('documents', JSON.stringify(documentsPayload));
 
 //                 // Append Document Files matching the `documents_${index}` pattern required by backend
@@ -456,6 +456,7 @@ export default function DriverFormModal({ isOpen, onClose }: DriverFormModalProp
     const [formDataState, setFormDataState] = useState(initialFormState);
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [documents, setDocuments] = useState<IDocumentState[]>([]);
+    const [showPassword, setShowPassword] = useState(false);
 
     // Fetch and format bus dropdown data
     const { data: busesData } = useGetBusDropDown({ schoolId: schoolId! });
@@ -661,15 +662,25 @@ export default function DriverFormModal({ isOpen, onClose }: DriverFormModalProp
                                 value={formDataState.phoneNo}
                                 onChange={handleInputChange}
                             />
-                            <Input
-                                id="password"
-                                type="password"
-                                label="Password"
-                                placeholder="Set a login password"
-                                value={formDataState.password}
-                                onChange={handleInputChange}
-                                required
-                            />
+                            <div className="relative">
+                                <Input
+                                    id="password"
+                                    type={showPassword ? "text" : "password"}
+                                    label="Password"
+                                    placeholder="Set a login password"
+                                    value={formDataState.password}
+                                    onChange={handleInputChange}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(prev => !prev)}
+                                    className="absolute cursor-pointer right-3 top-[38px] text-muted hover:text-foreground"
+                                    tabIndex={-1}
+                                >
+                                    <i className={`fas ${showPassword ? "fa-eye-slash" : "fa-eye"}`}></i>
+                                </button>
+                            </div>
                             <Input
                                 id="dateOfBirth"
                                 type="date"

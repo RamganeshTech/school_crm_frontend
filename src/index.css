@@ -150,6 +150,18 @@ html {
   background: #94a3b8;
 }
 
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom,
+.leaflet-control {
+  z-index: 10 !important;
+}
+
+.leaflet-container {
+  isolation: isolate; /* contains Leaflet's internal z-indexes to itself */
+  z-index: 0;
+}
+
 /* ADD THIS BLOCK */
 
 @font-face {

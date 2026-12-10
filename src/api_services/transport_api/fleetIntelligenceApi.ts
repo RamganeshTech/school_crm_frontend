@@ -202,3 +202,103 @@ export const useGetFleetWatchlist = (params: IFleetIntelligenceParams, enabled: 
         enabled: enabled && !!params.schoolId,
     });
 };
+
+export interface IFleetWatchlistV1Entry {
+    busId: string;
+    busNumber: string | null;
+    registrationNo: string | null;
+    driverId: string;
+    driverName: string;
+    trips: number;
+    gpsKm: number;
+    kmplGps: number | null;           // this driver's share of the bus's fuel, by km share
+    kmplOdometerBus: number | null;   // bus-level baseline — same for every driver on this bus
+    gapPctBus: number | null;
+    flaggedBus: boolean;
+    adherencePct: number | null;      // % of this driver's pings inside a known geofence circle
+    openFlags: number;                // placeholder — always 0 until Classifications/questions are wired in
+    risk: number;                     // combines fuel gap + adherence gap + openFlags — see backend for weighting
+}
+
+interface FleetWatchlistV1Response extends BaseResponse<IFleetWatchlistV1Entry[]> {
+    rangeType: DateRangeType;
+    startDate: string;
+    endDate: string;
+    deviationThresholdPct: number;
+    totalTrips: number;
+}
+
+export const useGetFleetWatchlistV1 = (params: IFleetIntelligenceParams, enabled: boolean = true) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ["fleet-watchlist-v1", params], // ← was "fleet-watchlist", collides with v0's key
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, ["correspondent", "administrator", "principal", "viceprincipal"]);
+
+                const { data } = await Api.get<FleetWatchlistV1Response>(
+                    "/api/transport/fleet-intelligence/v1/watchlist",
+                    { params }
+                );
+
+                if (!data.ok) throw new Error(data.message || "Failed to fetch fleet watchlist");
+                return data;
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || "An error occurred";
+                throw new Error(errorMessage);
+            }
+        },
+        enabled: enabled && !!params.schoolId,
+    });
+};
+
+
+
+export interface IFuelEfficiencyEntry {
+    busId: string;
+    busNumber: string | null;
+    registrationNo: string | null;
+    windowsFormed: number;
+    kmplGps: number | null;
+    kmplOdometer: number | null;
+    gapPct: number | null;
+    flagged: boolean;
+}
+
+export interface IFuelEfficiencyParams {
+    schoolId: string;
+    rangeType?: DateRangeType;
+    startDate?: string;
+    endDate?: string;
+}
+
+export interface IFuelEfficiencyResponse {
+    ok: boolean;
+    message?: string;
+    rangeType: DateRangeType;
+    startDate: string;
+    endDate: string;
+    deviationThresholdPct: number;
+    data: IFuelEfficiencyEntry[];
+}
+
+
+export const useGetFuelEfficiency = (params: IFuelEfficiencyParams, enabled:boolean) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['fuelEfficiency', params],
+        queryFn: async () => {
+            checkPermission(currentRole, ["administrator", "correspondent", "principal", "viceprincipal"]);
+
+            const { data } = await Api.get<IFuelEfficiencyResponse>('/api/transport/fleet-intelligence/fuel-efficiency', {
+                params,
+            });
+
+            if (!data.ok) throw new Error(data.message || 'Failed to fetch fuel efficiency');
+            return data;
+        },
+        enabled: enabled && !!params.schoolId,
+    });
+};

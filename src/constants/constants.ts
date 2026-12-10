@@ -348,17 +348,32 @@ export const baseManagementMenu: MenuItem[] = [
                 icon: "fas fa-satellite-dish"
             },
             {
-                name: "Detection Rules",
-                path: "/dashboard/detection-rules",
+                name: "Detection Threshold",
+                path: "/dashboard/detection-threshold-rules",
                 icon: "fas fa-sliders-h"
             },
-             {
+            {
                 name: "Fleet Intelligence",
                 path: "/dashboard/fleet-intelligence",
                 icon: "fas fa-chart-pie"
             },
+            {
+                name: "Detection Rules",
+                path: "/dashboard/detection-rules",
+                icon: "fas fa-brain"
+            },
+            {
+                name: "Classifications",
+                path: "/dashboard/transport-classfication",
+                icon: "fas fa-comments"
+            },
+            {
+                name: "Ai Report",
+                path: "/dashboard/ai-report",
+                icon: "fas fa-brain"
+            },
 
-            
+
 
 
 

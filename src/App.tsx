@@ -7,11 +7,24 @@ import { SocketProvider } from './lib/SocketContext';
 import { DashboardHomeRedirect } from './pages/Dashboard/DashboardRedirect';
 const DownloadSection = lazy(() => import( './pages/download_app/DownloadSection'));
 import StudentModuleGuard from './shared/components/StudentModuleGuard';
-import DriverSubstitute from './pages/transport_pages/driver_substitute_pages/DriverSubstitute';
-import GeoFence from './pages/transport_pages/geoFence_pages/GeoFence';
-import AllBusLive from './pages/transport_pages/allBusLive_pages/AllBusLive';
-import TransportDetection from './pages/transport_pages/transportDetection_pages/TransportDetection';
-import FleetIntelligence from './pages/transport_pages/fleetInterlligence_pages/FleetIntelligence';
+import AiFleetReport from './pages/transport_pages/aiFleetReport_pages/AiFleetReport';
+// import DriverSubstitute from './pages/transport_pages/driver_substitute_pages/DriverSubstitute';
+// import GeoFence from './pages/transport_pages/geoFence_pages/GeoFence';
+// import AllBusLive from './pages/transport_pages/allBusLive_pages/AllBusLive';
+// import TransportDetection from './pages/transport_pages/transportDetection_pages/TransportDetection';
+// import FleetIntelligence from './pages/transport_pages/fleetInterlligence_pages/FleetIntelligence';
+// import TransportDetectionRule from './pages/transport_pages/transportDetectionRule_pages/TransportDetectionRule';
+// import Classification from './pages/transport_pages/classification_pages/Classification';
+
+
+const DriverSubstitute = lazy(() => import('./pages/transport_pages/driver_substitute_pages/DriverSubstitute'));
+const GeoFence = lazy(() => import('./pages/transport_pages/geoFence_pages/GeoFence'));
+const AllBusLive = lazy(() => import('./pages/transport_pages/allBusLive_pages/AllBusLive'));
+const TransportDetection = lazy(() => import('./pages/transport_pages/transportDetection_pages/TransportDetection'));
+const FleetIntelligence = lazy(() => import('./pages/transport_pages/fleetInterlligence_pages/FleetIntelligence'));
+const TransportDetectionRule = lazy(() => import('./pages/transport_pages/transportDetectionRule_pages/TransportDetectionRule'));
+const Classification = lazy(() => import('./pages/transport_pages/classification_pages/Classification'));
+
 const BusTrackerMain = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerMain'));
 const BusTrackerParent = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerParent'));
 const TermsAndConditions = lazy(() => import('./pages/confidentials/termsAndConditons/TermsAndConditions'));
@@ -427,8 +440,11 @@ function App() {
                   <Route path="driver-substitution" element={<DriverSubstitute />} />
                   <Route path="geofence" element={<GeoFence />} />
                   <Route path="all-bus-live" element={<AllBusLive />} />
-                  <Route path="detection-rules" element={<TransportDetection />} />
+                  <Route path="detection-threshold-rules" element={<TransportDetection />} />
                   <Route path="fleet-intelligence" element={<FleetIntelligence />} />
+                  <Route path="detection-rules" element={<TransportDetectionRule />} />
+                  <Route path="transport-classfication" element={<Classification />} />
+                  <Route path="ai-report" element={<AiFleetReport />} />
 
 
                   <Route path="user-list" element={<UserListMain />} >

@@ -8,6 +8,7 @@ import FleetKpis from "./FleetKpis";
 import KmDiscrepancyChart from "./KmDiscrepancyChart";
 import { useAuthData } from "../../../hooks/useAuthData";
 import FleetIntelligenceWatchlist from "./FleetIntelligenceWatchlist";
+import FuelEfficiencyChart from "./FuelEfficiencyChart";
 
 const RANGE_OPTIONS: { value: DateRangeType; label: string }[] = [
     { value: "today", label: "Today" },
@@ -94,16 +95,11 @@ export default function FleetIntelligence() {
             <div className="flex w-full flex-col gap-5">
                 <FleetKpis params={params} enabled={!isCustomIncomplete} />
 
-                {/* <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    <KmDiscrepancyChart params={params} enabled={!isCustomIncomplete} />
-                    <KmDiscrepancyChart params={params} enabled={!isCustomIncomplete} />
-                    <KmDiscrepancyChart params={params} enabled={!isCustomIncomplete} />
-                </div> */}
 
                 <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <KmDiscrepancyChart params={params} enabled={!isCustomIncomplete} />
 
-                    {[
+                    {/* {[
                         { title: "Fuel efficiency trends", icon: "fas fa-gas-pump" },
                         { title: "Route adherence breakdown", icon: "fas fa-map-location-dot" },
                     ].map((c) => (
@@ -121,7 +117,12 @@ export default function FleetIntelligence() {
                                 </span>
                             </div>
                         </div>
-                    ))}
+                    ))} */}
+
+                    {/* <div className="sm:col-span-1 lg:col-span-2"> */}
+                    <div className="flex sm:col-span-1 lg:col-span-2">
+                        <FuelEfficiencyChart params={params} enabled={!isCustomIncomplete} />
+                    </div>
                 </div>
 
                 <FleetIntelligenceWatchlist params={params} enabled={!isCustomIncomplete} />
