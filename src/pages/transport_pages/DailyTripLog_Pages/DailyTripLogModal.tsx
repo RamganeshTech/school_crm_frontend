@@ -346,22 +346,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                 </InfoField>
                             </div>
 
-                            {/* Live Tracking Map — only shown when this specific trip is currently ongoing */}
-                            {/* {isThisTripLive && (
-                                <div className="mt-4">
-                                    <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
-                                        Live Trip Tracking
-                                    </label>
-                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
-                                        <LiveBusTrackingMap
-                                            tripId={logId}
-                                            busId={resolvedBusId}
-                                            schoolId={schoolId!}
-                                        />
-                                    </div>
-                                </div>
-                            )} */}
-
+                          
                             {/* Live tracking while ongoing, static route history once finished */}
                             {logId && isThisTripLive && canShowRouteTrackHistory && (
                                 <div className="mt-4">
