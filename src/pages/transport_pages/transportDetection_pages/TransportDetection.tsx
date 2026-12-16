@@ -1,254 +1,4 @@
-// import { useMemo, useState } from "react";
-// import {
-//     useGetDetectionConfig,
-//     useResetDetectionConfig,
-//     useUpdateDetectionConfig,
-//     type IMisuseWeights,
-//     type IThresholds,
-// } from "../../../api_services/transport_api/trasnportDetectionApi";
-// import { Button } from "../../../shared/ui/Button";
-// import { Input } from "../../../shared/ui/Input";
 
-// // ---------- Field metadata (drives both display and edit mode) ----------
-
-// type ThresholdField = { key: keyof IThresholds; label: string; unit: string; group: string };
-
-// const THRESHOLD_FIELDS: ThresholdField[] = [
-//     { key: "pingIntervalMovingSec", label: "Ping interval while moving", unit: "sec", group: "Pings & movement" },
-//     { key: "pingIntervalStationarySec", label: "Ping interval when stationary", unit: "sec", group: "Pings & movement" },
-//     { key: "haltRadiusM", label: "Halt radius", unit: "m", group: "Pings & movement" },
-//     { key: "haltMinDurationMin", label: "Halt minimum duration", unit: "min", group: "Pings & movement" },
-
-//     { key: "routeStopGeofenceRadiusM", label: "Route stop geofence radius", unit: "m", group: "Route & geofencing" },
-//     { key: "routeCorridorWidthM", label: "Route corridor width", unit: "m", group: "Route & geofencing" },
-//     { key: "adherenceFlagPct", label: "Adherence flag threshold", unit: "%", group: "Route & geofencing" },
-
-//     { key: "breakNudgeFirstMin", label: "First break nudge", unit: "min", group: "Breaks & auto-close" },
-//     { key: "breakNudgeSecondMin", label: "Second break nudge", unit: "min", group: "Breaks & auto-close" },
-//     { key: "breakFlagMin", label: "Flag to Principal after", unit: "min", group: "Breaks & auto-close" },
-//     { key: "autoCloseDepotMin", label: "Auto-close at depot after", unit: "min", group: "Breaks & auto-close" },
-
-//     { key: "fuelEfficiencyDeviationPct", label: "Fuel efficiency deviation flag", unit: "%", group: "Efficiency & data quality" },
-//     { key: "odometerGpsGapPct", label: "Odometer vs GPS gap flag", unit: "%", group: "Efficiency & data quality" },
-
-//     { key: "maxTripHours", label: "Max trip length before auto-pause", unit: "h", group: "Trip & escalation" },
-//     { key: "escalateUnansweredHours", label: "Escalate unanswered question after", unit: "h", group: "Trip & escalation" },
-//     { key: "learningPeriodSchoolDays", label: "Learning period per route", unit: "school days", group: "Trip & escalation" },
-// ];
-
-// const WEIGHT_FIELDS: { key: keyof IMisuseWeights; label: string }[] = [
-//     { key: "trackerVsPhoneMismatch", label: "Bus tracker vs phone mismatch" },
-//     { key: "corridorAdherenceAndStops", label: "Route corridor adherence + stops hit" },
-//     { key: "motionSignature", label: "Speed / acceleration signature" },
-//     { key: "deviceSignals", label: "Device signals (registered phone, mock-location, vibration)" },
-//     { key: "rosterSignals", label: "Roster signals (leave, start place, duty window)" },
-// ];
-
-// const GROUP_ORDER = ["Pings & movement", "Route & geofencing", "Breaks & auto-close", "Efficiency & data quality", "Trip & escalation"];
-
-// export default function TransportDetection() {
-//     const { data: config, isLoading, isError, error } = useGetDetectionConfig();
-//     const updateMutation = useUpdateDetectionConfig();
-//     const resetMutation = useResetDetectionConfig();
-
-//     const [isEditing, setIsEditing] = useState(false);
-//     const [confirmingReset, setConfirmingReset] = useState(false);
-//     const [draftThresholds, setDraftThresholds] = useState<IThresholds | null>(null);
-//     const [draftWeights, setDraftWeights] = useState<IMisuseWeights | null>(null);
-
-//     const groupedFields = useMemo(() => {
-//         return GROUP_ORDER.map((group) => ({
-//             group,
-//             fields: THRESHOLD_FIELDS.filter((f) => f.group === group),
-//         }));
-//     }, []);
-
-//     const weightSum = useMemo(
-//         () => (draftWeights ? Object.values(draftWeights).reduce((a, b) => a + b, 0) : 0),
-//         [draftWeights]
-//     );
-//     const weightSumValid = weightSum === 100;
-
-//     const startEditing = () => {
-//         if (!config) return;
-//         setDraftThresholds({ ...config.thresholds });
-//         setDraftWeights({ ...config.misuseWeights });
-//         setIsEditing(true);
-//     };
-
-//     const cancelEditing = () => {
-//         setDraftThresholds(null);
-//         setDraftWeights(null);
-//         setIsEditing(false);
-//     };
-
-//     const handleThresholdChange = (key: keyof IThresholds, value: number) => {
-//         setDraftThresholds((prev) => (prev ? { ...prev, [key]: value } : prev));
-//     };
-
-//     const handleWeightChange = (key: keyof IMisuseWeights, value: number) => {
-//         setDraftWeights((prev) => (prev ? { ...prev, [key]: value } : prev));
-//     };
-
-//     const handleSave = () => {
-//         if (!draftThresholds || !draftWeights || !weightSumValid) return;
-//         updateMutation.mutate(
-//             { thresholds: draftThresholds, misuseWeights: draftWeights },
-//             { onSuccess: () => setIsEditing(false) }
-//         );
-//     };
-
-//     const handleReset = () => {
-//         resetMutation.mutate(undefined, {
-//             onSuccess: () => {
-//                 setConfirmingReset(false);
-//                 cancelEditing();
-//             },
-//         });
-//     };
-
-//     if (isLoading) {
-//         return (
-//             <div className="flex items-center justify-center py-20 text-sm text-muted">
-//                 Loading detection thresholds…
-//             </div>
-//         );
-//     }
-
-//     if (isError || !config) {
-//         return (
-//             <div className="mx-auto max-w-xl rounded-2xl border border-danger/30 bg-danger/10 p-6 text-sm text-danger">
-//                 Couldn&apos;t load detection thresholds{error instanceof Error ? `: ${error.message}` : "."}
-//             </div>
-//         );
-//     }
-
-//     return (
-//         <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
-//             {/* Header */}
-//             <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
-//                 <div>
-//                     <h1 className="text-xl font-bold text-foreground sm:text-2xl">Detection thresholds</h1>
-//                     <p className="mt-1 text-sm text-muted">
-//                         Controls how trips get classified and scored for this school. Version {config.version}.
-//                     </p>
-//                 </div>
-
-//                 <div className="flex flex-wrap items-center gap-2">
-//                     {!isEditing ? (
-//                         <>
-//                             <Button variant="outline" onClick={() => setConfirmingReset(true)}>
-//                                 Reset to defaults
-//                             </Button>
-//                             <Button onClick={startEditing}>Edit</Button>
-//                         </>
-//                     ) : (
-//                         <>
-//                             <Button variant="outline" onClick={cancelEditing} disabled={updateMutation.isPending}>
-//                                 Cancel
-//                             </Button>
-//                             <Button
-//                                 onClick={handleSave}
-//                                 isLoading={updateMutation.isPending}
-//                                 disabled={!weightSumValid}
-//                             >
-//                                 Save changes
-//                             </Button>
-//                         </>
-//                     )}
-//                 </div>
-//             </div>
-
-//             {/* Reset confirmation */}
-//             {confirmingReset && (
-//                 <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-//                     <p className="text-sm text-foreground">
-//                         This replaces every threshold and weight below with the system defaults. This can&apos;t be undone.
-//                     </p>
-//                     <div className="flex shrink-0 gap-2">
-//                         <Button variant="outline" onClick={() => setConfirmingReset(false)}>
-//                             Cancel
-//                         </Button>
-//                         <Button onClick={handleReset} isLoading={resetMutation.isPending}>
-//                             Yes, reset
-//                         </Button>
-//                     </div>
-//                 </div>
-//             )}
-
-//             {/* Threshold groups */}
-//             <div className="flex flex-col gap-5">
-//                 {groupedFields.map(({ group, fields }) => (
-//                     <section key={group} className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-//                         <h2 className="mb-4 text-base font-semibold text-foreground">{group}</h2>
-//                         <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-//                             {fields.map((f) => {
-//                                 const value = isEditing ? draftThresholds?.[f.key] : config.thresholds[f.key];
-//                                 return isEditing ? (
-//                                     <Input
-//                                         key={f.key}
-//                                         label={f.label}
-//                                         type="number"
-//                                         value={value ?? 0}
-//                                         // onChange={(v: number) => handleThresholdChange(f.key, Number(v))}
-//                                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleThresholdChange(f.key, Number(e.target.value))}
-//                                     />
-//                                 ) : (
-//                                     <div key={f.key} className="flex flex-col gap-1">
-//                                         <span className="text-xs font-medium text-muted">{f.label}</span>
-//                                         <span className="text-sm font-semibold text-foreground">
-//                                             {value} <span className="font-normal text-muted">{f.unit}</span>
-//                                         </span>
-//                                     </div>
-//                                 );
-//                             })}
-//                         </div>
-//                     </section>
-//                 ))}
-
-//                 {/* Misuse score weights */}
-//                 <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-//                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-//                         <h2 className="text-base font-semibold text-foreground">Misuse score weights</h2>
-//                         {isEditing && (
-//                             <span className={`text-sm font-semibold ${weightSumValid ? "text-success" : "text-danger"}`}>
-//                                 Total: {weightSum} / 100
-//                             </span>
-//                         )}
-//                     </div>
-//                     <p className="mb-4 text-sm text-muted">
-//                         Score 0–100. These five must always add up to 100.
-//                     </p>
-//                     <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-//                         {WEIGHT_FIELDS.map((f) => {
-//                             const value = isEditing ? draftWeights?.[f.key] : config.misuseWeights[f.key];
-//                             return isEditing ? (
-//                                 <Input
-//                                     key={f.key}
-//                                     label={f.label}
-//                                     type="number"
-//                                     value={value ?? 0}
-//                                     // onChange={(v: number) => handleWeightChange(f.key, Number(v))}
-//                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleWeightChange(f.key, Number(e.target.value))}
-//                                 />
-//                             ) : (
-//                                 <div key={f.key} className="flex items-center justify-between gap-3 border-b border-border-soft pb-2">
-//                                     <span className="text-sm text-muted">{f.label}</span>
-//                                     <span className="text-sm font-semibold text-foreground">{value}</span>
-//                                 </div>
-//                             );
-//                         })}
-//                     </div>
-//                     {isEditing && !weightSumValid && (
-//                         <p className="mt-3 text-sm text-danger">
-//                             Adjust the weights so they total exactly 100 before saving.
-//                         </p>
-//                     )}
-//                 </section>
-//             </div>
-//         </div>
-//     );
-// }
 
 
 import { useMemo, useState } from "react";
@@ -261,32 +11,43 @@ import {
 } from "../../../api_services/transport_api/trasnportDetectionApi";
 import { Button } from "../../../shared/ui/Button";
 import { Input } from "../../../shared/ui/Input";
+import InfoTooltip from "../../../shared/ui/InfoToolTip";
 
 // ---------- Field metadata (drives both display and edit mode) ----------
 
-type ThresholdField = { key: keyof IThresholds; label: string; unit: string; group: string };
-
+// type ThresholdField = { key: keyof IThresholds; label: string; unit: string; group: string };
+type ThresholdField = { key: keyof IThresholds; label: string; unit: string; group: string; description: string };
 const THRESHOLD_FIELDS: ThresholdField[] = [
-    { key: "pingIntervalMovingSec", label: "Ping interval while moving", unit: "sec", group: "Pings & movement" },
-    { key: "pingIntervalStationarySec", label: "Ping interval when stationary", unit: "sec", group: "Pings & movement" },
-    { key: "haltRadiusM", label: "Halt radius", unit: "m", group: "Pings & movement" },
-    { key: "haltMinDurationMin", label: "Halt minimum duration", unit: "min", group: "Pings & movement" },
+    { key: "pingIntervalMovingSec", label: "Ping interval while moving", unit: "sec", group: "Pings & movement", description: "How often the app sends a GPS location while the bus is moving." },
+    { key: "pingIntervalStationarySec", label: "Ping interval when stationary", unit: "sec", group: "Pings & movement", description: "How often the app sends a GPS location while the bus is standing still." },
+    { key: "haltRadiusM", label: "Halt radius", unit: "m", group: "Pings & movement", description: "How far the bus can drift and still count as 'not moved' for halt detection." },
+    { key: "haltMinDurationMin", label: "Halt minimum duration", unit: "min", group: "Pings & movement", description: "Minimum time the bus must stay still before it's treated as a halt." },
 
-    { key: "routeStopGeofenceRadiusM", label: "Route stop geofence radius", unit: "m", group: "Route & geofencing" },
-    { key: "routeCorridorWidthM", label: "Route corridor width", unit: "m", group: "Route & geofencing" },
-    { key: "adherenceFlagPct", label: "Adherence flag threshold", unit: "%", group: "Route & geofencing" },
+    { key: "routeStopGeofenceRadiusM", label: "Route stop geofence radius", unit: "m", group: "Route & geofencing", description: "How close the bus must be to a route stop to count as having reached it." },
+    { key: "routeCorridorWidthM", label: "Route corridor width", unit: "m", group: "Route & geofencing", description: "How far the bus can be from the planned route line and still count as on-route." },
+    { key: "adherenceFlagPct", label: "Adherence flag threshold", unit: "%", group: "Route & geofencing", description: "If the trip's on-route percentage falls below this, it gets flagged for review." },
 
-    { key: "breakNudgeFirstMin", label: "First break nudge", unit: "min", group: "Breaks & auto-close" },
-    { key: "breakNudgeSecondMin", label: "Second break nudge", unit: "min", group: "Breaks & auto-close" },
-    { key: "breakFlagMin", label: "Flag to Principal after", unit: "min", group: "Breaks & auto-close" },
-    { key: "autoCloseDepotMin", label: "Auto-close at depot after", unit: "min", group: "Breaks & auto-close" },
+    { key: "breakNudgeFirstMin", label: "First break nudge", unit: "min", group: "Breaks & auto-close", description: "After this many minutes stopped off-route, the driver gets asked if they're on a break." },
+    { key: "breakNudgeSecondMin", label: "Second break nudge", unit: "min", group: "Breaks & auto-close", description: "A second reminder is sent to the driver if they still haven't responded by this time." },
+    { key: "breakFlagMin", label: "Flag to Principal after", unit: "min", group: "Breaks & auto-close", description: "If the driver still hasn't responded by this time, the Principal is notified." },
+    { key: "autoCloseDepotMin", label: "Auto-close at depot after", unit: "min", group: "Breaks & auto-close", description: "If the bus has been parked at the depot this long with the trip still open, it closes automatically." },
 
-    { key: "fuelEfficiencyDeviationPct", label: "Fuel efficiency deviation flag", unit: "%", group: "Efficiency & data quality" },
-    { key: "odometerGpsGapPct", label: "Odometer vs GPS gap flag", unit: "%", group: "Efficiency & data quality" },
+    { key: "fuelEfficiencyDeviationPct", label: "Fuel efficiency deviation flag", unit: "%", group: "Efficiency & data quality", description: "Flags a bus if its km/L drops this much below its own baseline average." },
+    { key: "odometerGpsGapPct", label: "Odometer vs GPS gap flag", unit: "%", group: "Efficiency & data quality", description: "Flags a trip if the odometer reading and GPS distance disagree by more than this percentage." },
 
-    { key: "maxTripHours", label: "Max trip length before auto-pause", unit: "h", group: "Trip & escalation" },
-    { key: "escalateUnansweredHours", label: "Escalate unanswered question after", unit: "h", group: "Trip & escalation" },
-    { key: "learningPeriodSchoolDays", label: "Learning period per route", unit: "school days", group: "Trip & escalation" },
+    { key: "maxTripHours", label: "Max trip length before auto-pause", unit: "h", group: "Trip & escalation", description: "A trip open longer than this is automatically paused and flagged — likely forgotten." },
+    { key: "escalateUnansweredHours", label: "Escalate unanswered question after", unit: "h", group: "Trip & escalation", description: "An unanswered clarification question is escalated to the Correspondent after this long." },
+    { key: "learningPeriodSchoolDays", label: "Learning period per route", unit: "school days", group: "Trip & escalation", description: "Number of school days of data collected before the system starts learning route-specific speed and stop patterns, instead of using these global defaults." },
+
+    { key: "minRecurrenceForRouteSuggestion", label: "Min recurrence before AI suggestion", unit: "occurrences", group: "Candidate detection", description: "A recurring off-route pattern must repeat this many times before the AI suggests it as a new route or stop." },
+    { key: "minUnmatchedCorridorKm", label: "Min unmatched segment length", unit: "km", group: "Candidate detection", description: "Ignores short off-route stretches below this length — treated as GPS noise, not a real detour." },
+    { key: "minUnmatchedPointDwellMin", label: "Min dwell time for a stop candidate", unit: "min", group: "Candidate detection", description: "A bus must stay stopped off-geofence for at least this long before it's considered a possible new stop." },
+    { key: "defaultCorridorWidthM", label: "Default corridor candidate width", unit: "m", group: "Candidate detection", description: "Starting corridor width given to a newly suggested route, before anyone adjusts it." },
+    { key: "defaultPointRadiusM", label: "Default point candidate radius", unit: "m", group: "Candidate detection", description: "Starting radius given to a newly suggested stop/place, before anyone adjusts it." },
+
+    // --- auto start/stop (geofence-based) ---
+    { key: "minVehicleSpeedKmh", label: "Minimum speed to auto-start trip", unit: "km/h", group: "Auto start/stop", description: "The driver must be moving at least this fast after leaving school/depot/workshop for the trip to auto-start. Keeps walking or a bike ride (e.g. going for lunch) from accidentally starting a trip." },
+    { key: "minTripDurationMin", label: "Minimum trip duration before auto-end", unit: "min", group: "Auto start/stop", description: "An auto-started trip must run at least this long before it can auto-end on arrival. Stops a short phone-call stop near the gate, or GPS jitter at the boundary, from closing the trip too early." },
 ];
 
 const WEIGHT_FIELDS: { key: keyof IMisuseWeights; label: string }[] = [
@@ -303,9 +64,12 @@ const GROUP_ICONS: Record<string, string> = {
     "Breaks & auto-close": "fas fa-mug-hot",
     "Efficiency & data quality": "fas fa-gas-pump",
     "Trip & escalation": "fas fa-triangle-exclamation",
+    "Candidate detection": "fas fa-wand-magic-sparkles",
+    "Auto start/stop": "fas fa-toggle-on",
 };
 
-const GROUP_ORDER = ["Pings & movement", "Route & geofencing", "Breaks & auto-close", "Efficiency & data quality", "Trip & escalation"];
+const GROUP_ORDER = ["Pings & movement", "Route & geofencing", "Breaks & auto-close",
+    "Efficiency & data quality", "Trip & escalation", "Candidate detection", "Auto start/stop"];
 
 export default function TransportDetection() {
     const { data: config, isLoading, isError, error } = useGetDetectionConfig();
@@ -474,9 +238,24 @@ export default function TransportDetection() {
                             {fields.map((f) => {
                                 const value = isEditing ? draftThresholds?.[f.key] : config.thresholds[f.key];
                                 return isEditing ? (
+                                    // <div key={f.key} className="py-2.5">
+                                    //     <Input
+                                    //         // label={f.label}
+                                    //         label={`${f.label} (${f.unit})`}
+                                    //         type="number"
+                                    //         value={value ?? 0}
+                                    //         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                    //             handleThresholdChange(f.key, Number(e.target.value))
+                                    //         }
+                                    //     />
+                                    // </div>
+
                                     <div key={f.key} className="py-2.5">
+                                        <div className="flex items-center gap-1.5 mb-1">
+                                            <label className="text-sm font-medium text-foreground">{f.label} ({f.unit})</label>
+                                            <InfoTooltip description={f.description} iconSize={14} />
+                                        </div>
                                         <Input
-                                            label={f.label}
                                             type="number"
                                             value={value ?? 0}
                                             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -485,8 +264,18 @@ export default function TransportDetection() {
                                         />
                                     </div>
                                 ) : (
+                                    // <div key={f.key} className="flex items-center justify-between gap-3 py-2.5">
+                                    //     <span className="text-sm text-muted">{f.label}</span>
+                                    //     <span className="text-sm font-semibold text-foreground whitespace-nowrap">
+                                    //         {value} <span className="font-normal text-muted">{f.unit}</span>
+                                    //     </span>
+                                    // </div>
+
                                     <div key={f.key} className="flex items-center justify-between gap-3 py-2.5">
-                                        <span className="text-sm text-muted">{f.label}</span>
+                                        <span className="text-sm text-muted inline-flex items-center gap-1.5">
+                                            {f.label}
+                                            <InfoTooltip description={f.description} iconSize={14} />
+                                        </span>
                                         <span className="text-sm font-semibold text-foreground whitespace-nowrap">
                                             {value} <span className="font-normal text-muted">{f.unit}</span>
                                         </span>
@@ -506,9 +295,8 @@ export default function TransportDetection() {
                         </div>
                         {isEditing && (
                             <span
-                                className={`text-xs font-semibold rounded-full px-2 py-0.5 ${
-                                    weightSumValid ? "text-success bg-success/10" : "text-danger bg-danger/10"
-                                }`}
+                                className={`text-xs font-semibold rounded-full px-2 py-0.5 ${weightSumValid ? "text-success bg-success/10" : "text-danger bg-danger/10"
+                                    }`}
                             >
                                 {weightSum} / 100
                             </span>

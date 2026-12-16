@@ -699,12 +699,22 @@ interface FormState {
     corridorWidthM: string;           // corridor only
 }
 
+const DEFAULT_RADIUS_BY_TYPE: Record<string, number> = {
+    School: 400,
+    Depot: 300,
+    Workshop: 200,
+    "Fuel pump": 150,
+    "Approved halt (meal)": 50,
+};
+
+
 const EMPTY_FORM: FormState = {
     kind: "point",
     name: "",
     type: "Workshop",
     mapsUrl: "",
-    radiusM: "",
+    // radiusM: "",
+    radiusM: String(DEFAULT_RADIUS_BY_TYPE["Workshop"]),
     activeHoursStart: "",
     activeHoursEnd: "",
     isActive: true,
@@ -713,6 +723,7 @@ const EMPTY_FORM: FormState = {
     routeComputedPath: [],
     corridorWidthM: "50",
 };
+
 
 export default function GeoFence() {
     const { currentRole, schoolId } = useAuthData();
@@ -770,14 +781,23 @@ export default function GeoFence() {
         });
     }, [geofences, searchQuery, typeFilter]);
 
+    // const mapCenter: [number, number] = useMemo(() => {
+    //     const firstPoint = filtered.find((g) => g.kind === "point" && g.location);
+    //     if (firstPoint) {
+    //         const [lng, lat] = firstPoint.location!.coordinates;
+    //         return [lat, lng];
+    //     }
+    //     return FALLBACK_CENTER;
+    // }, [filtered]);
+
     const mapCenter: [number, number] = useMemo(() => {
-        const firstPoint = filtered.find((g) => g.kind === "point" && g.location);
+        const firstPoint = geofences.find((g) => g.kind === "point" && g.location);
         if (firstPoint) {
             const [lng, lat] = firstPoint.location!.coordinates;
             return [lat, lng];
         }
         return FALLBACK_CENTER;
-    }, [filtered]);
+    }, [geofences]);
 
     const openCreateForm = () => {
         setEditing(null);
@@ -917,7 +937,7 @@ export default function GeoFence() {
     };
 
     return (
-        <div className="p-2 space-y-6 bg-background h-full">
+        <main className="p-2 space-y-6 bg-background h-full">
             {/* ---------------- Header ---------------- */}
             {/* <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"> */}
             <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-1.5 mb-2  border-b-2 border-border">
@@ -970,7 +990,7 @@ export default function GeoFence() {
             {/* ---------------- Map + List ---------------- */}
             <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4">
                 {/* Map */}
-                <div className="order-1 bg-surface border border-border rounded-xl  shadow-sm h-[380px] lg:h-[620px]">
+                <div className="order-1 bg-surface border border-border rounded-xl  shadow-sm h-[380px] lg:h-[500px]">
                     <MapContainer center={mapCenter} zoom={14} style={{ width: "100%", height: "100%" }}>
                         <RecenterMap center={mapCenter} />
                         <TileLayer
@@ -1019,7 +1039,7 @@ export default function GeoFence() {
                 {/* List */}
 
 
-                <div className="order-2 space-y-3 max-h-[620px] overflow-y-auto pr-1">
+                {/* <div className="order-2 space-y-3 max-h-[620px] overflow-y-auto pr-1">
                     {isLoading && (
                         <div className="space-y-3">
                             {Array.from({ length: 4 }).map((_, i) => (
@@ -1134,6 +1154,152 @@ export default function GeoFence() {
 
                         </div>
                     ))}
+                </div> */}
+
+                <div className="order-2 space-y-3 max-h-[620px] overflow-y-auto pr-1">
+                    {isLoading && (
+                        <div className="space-y-3">
+                            {Array.from({ length: 4 }).map((_, i) => (
+                                <div
+                                    key={i}
+                                    className="bg-surface border border-border rounded-2xl p-4 animate-pulse space-y-3"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-10 w-10 rounded-xl bg-border" />
+                                        <div className="flex-1 space-y-2">
+                                            <div className="h-3.5 w-1/3 bg-border rounded" />
+                                            <div className="h-3 w-1/2 bg-border rounded" />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {!isLoading && isError && (
+                        <div className="bg-surface border border-border rounded-2xl p-8 text-center space-y-3">
+                            <div className="w-12 h-12 mx-auto rounded-full bg-danger/10 grid place-items-center">
+                                <i className="fas fa-triangle-exclamation text-danger text-lg" />
+                            </div>
+                            <p className="text-muted text-sm">Couldn't load geofences.</p>
+                            <button
+                                onClick={() => refetch()}
+                                className="text-primary text-sm font-semibold hover:underline"
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    )}
+
+                    {!isLoading && !isError && filtered.length === 0 && (
+                        <div className="bg-surface border border-border rounded-2xl p-10 flex flex-col items-center justify-center gap-3 text-center">
+                            <div className="w-14 h-14 rounded-full bg-background grid place-items-center">
+                                <i className="fas fa-location-dot text-2xl text-muted" />
+                            </div>
+                            <p className="text-sm text-muted">
+                                {hasActiveFilters ? "No geofences match your search or filter." : "No geofences found."}
+                            </p>
+                            {hasActiveFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="text-primary cursor-pointer text-sm font-semibold hover:underline"
+                                >
+                                    Clear filters
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {filtered.map((g) => (
+                        <div
+                            key={g._id}
+                            className="group bg-surface border border-border rounded-2xl p-4 flex items-start gap-3 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-150"
+                        >
+                            <div
+                                className="w-11 h-11 rounded-xl grid place-items-center shrink-0 ring-1 ring-inset"
+                                style={{
+                                    background: `${TYPE_COLOR[g.type]}1A`,
+                                    color: TYPE_COLOR[g.type],
+                                    boxShadow: `inset 0 0 0 1px ${TYPE_COLOR[g.type]}33`,
+                                }}
+                            >
+                                <i className={`fas ${TYPE_ICON[g.type]} text-sm`}></i>
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <b className="text-foreground truncate text-[15px]">{g.name}</b>
+                                    {g.isAutoGenerated && (
+                                        <span className="text-[10px] font-bold uppercase tracking-wide text-muted bg-background border border-border rounded-full px-2 py-0.5">
+                                            Auto
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                                    {g.kind === "corridor" ? (
+                                        <>
+                                            <span className="text-[11px] font-medium text-muted bg-background border border-border rounded-full px-2 py-0.5">
+                                                {g.corridorWidthM} m wide
+                                            </span>
+                                            <span className="text-[11px] font-medium text-muted bg-background border border-border rounded-full px-2 py-0.5">
+                                                {g.routePath?.coordinates.length || 0} road points
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className="text-[11px] font-medium text-muted bg-background border border-border rounded-full px-2 py-0.5 capitalize">
+                                                {g.type}
+                                            </span>
+                                            <span className="text-[11px] font-medium text-muted bg-background border border-border rounded-full px-2 py-0.5">
+                                                {g.radiusM} m radius
+                                            </span>
+                                            {g.activeHours && (
+                                                <span className="text-[11px] font-medium text-muted bg-background border border-border rounded-full px-2 py-0.5">
+                                                    {g.activeHours.start}–{g.activeHours.end}
+                                                </span>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+
+                                {g?.mapsUrl && (
+                                    <a
+                                        href={g.mapsUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs cursor-pointer text-primary hover:underline mt-2"
+                                    >
+                                        <i className="fas fa-arrow-up-right-from-square text-[10px]"></i>
+                                        Open in Google Maps
+                                    </a>
+                                )}
+                            </div>
+
+                            {canModify && !g.isAutoGenerated && (
+                                <div className="flex items-center gap-1 shrink-0 ">
+                                    <Button
+                                        variant="secondary"
+                                        size="icon"
+                                        onClick={() => openEditForm(g)}
+                                        className="rounded-full text-muted hover:text-foreground"
+                                        title="Edit"
+                                    >
+                                        <i className="fas fa-pen text-xs"></i>
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="icon"
+                                        onClick={() => handleDelete(g)}
+                                        className="rounded-full text-muted hover:text-danger"
+                                        title="Delete"
+                                    >
+                                        <i className="fas fa-trash text-xs"></i>
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </div>
 
@@ -1217,11 +1383,20 @@ export default function GeoFence() {
                                 required
                             />
 
-                            <Input
+                            {/* <Input
                                 id="geofenceRadius"
                                 label="Radius in meters (optional)"
                                 type="number"
                                 placeholder="Auto-set by type if left blank"
+                                value={form.radiusM}
+                                onChange={(e) => setForm((f) => ({ ...f, radiusM: e.target.value }))}
+                            /> */}
+                            
+                            <Input
+                                id="geofenceRadius"
+                                label="Radius in meters (optional)"
+                                type="number"
+                                placeholder={`Default for ${form.type}: ${DEFAULT_RADIUS_BY_TYPE[form.type] ?? "—"} m`}
                                 value={form.radiusM}
                                 onChange={(e) => setForm((f) => ({ ...f, radiusM: e.target.value }))}
                             />
@@ -1432,6 +1607,6 @@ export default function GeoFence() {
                     {toast.msg}
                 </div>
             )}
-        </div>
+        </main>
     );
 }

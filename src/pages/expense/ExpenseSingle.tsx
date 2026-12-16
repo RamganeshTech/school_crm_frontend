@@ -145,7 +145,7 @@ export default function ExpenseSingle() {
         // 2. Map ONLY the images for the ImageGallery component
         const galleryImages: any[] = imageProofs.map((proof: any) => ({
             type: 'image',
-            key: proof._id,
+            key: proof.key,
             url: proof.url,
             originalName: proof.originalName || `${sectionType} photo`,
             uploadedAt: proof.uploadedAt || new Date()

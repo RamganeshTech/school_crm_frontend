@@ -12,25 +12,26 @@ const CORRESPONDENT_ONLY: UserRole[] = ["correspondent"];
 const GENERAL_READ_ROLES: UserRole[] = ["correspondent", "teacher", "principal", "administrator", "viceprincipal", "accountant", "parent", "driver"];
 const SOCIAL_WRITE_ROLES: UserRole[] = ["correspondent", "administrator"];
 const SOCIAL_READ_ROLES: UserRole[] = ["correspondent", "teacher", "parent", "principal", "administrator", "viceprincipal", "accountant"];
-const ACADEMIC_RATE_ROLES: UserRole[] = ["correspondent",  "principal", "administrator", "accountant"];
+const ACADEMIC_RATE_ROLES: UserRole[] = ["correspondent", "principal", "administrator", "accountant"];
 
 
 export interface AcademicTermDates {
-        academicYear: string,  // e.g., "2025-2026"
-        firstTerm: Date | null
-        secondTerm: Date | null
-        thirdTerm: Date | null
-    }
+  academicYear: string,  // e.g., "2025-2026"
+  firstTerm: Date | null
+  secondTerm: Date | null
+  thirdTerm: Date | null
+}
+
 // --- Types ---
 export interface SchoolData {
   _id: string;
   name: string;
-  schoolCode?:string
+  schoolCode?: string
   email: string;
   phoneNo: string;
   address: string;
   currentAcademicYear: string;
-  logo?: {url:string} | null;
+  logo?: { url: string } | null;
   academicTermDates: AcademicTermDates[]
   socialPlatforms?: Record<string, string>;
 }
@@ -257,17 +258,17 @@ export const useUpsertAcademicTermDates = () => {
   const { currentRole } = useAuthData();
 
   return useMutation({
-    mutationFn: async ({ 
-      id, 
-      data 
-    }: { 
-      id: string; 
-      data: { 
-        academicYear: string; 
-        firstTerm?: string | Date | null; 
-        secondTerm?: string | Date | null; 
-        thirdTerm?: string | Date | null; 
-      } 
+    mutationFn: async ({
+      id,
+      data
+    }: {
+      id: string;
+      data: {
+        academicYear: string;
+        firstTerm?: string | Date | null;
+        secondTerm?: string | Date | null;
+        thirdTerm?: string | Date | null;
+      }
     }) => {
       try {
         // Adjust permissions based on your constants (e.g., CORRESPONDENT_ONLY or allow admins too)
@@ -293,12 +294,12 @@ export const useDeleteAcademicTermDates = () => {
   const { currentRole } = useAuthData();
 
   return useMutation({
-    mutationFn: async ({ 
-      schoolId, 
-      academicTermDateId 
-    }: { 
-      schoolId: string; 
-      academicTermDateId: string; 
+    mutationFn: async ({
+      schoolId,
+      academicTermDateId
+    }: {
+      schoolId: string;
+      academicTermDateId: string;
     }) => {
       try {
         checkPermission(currentRole, ACADEMIC_RATE_ROLES);

@@ -64,7 +64,7 @@ export const useAuthorizedMenu = () => {
                 currentRole !== "correspondent" ||
                 schoolId !== "6942923ab194c60dc810cc6b"
             ) {
-                menu = menu.filter(item => item.name !== "School List");
+                menu = menu.filter(item => item.name !== "School List" && item.name !== "Performance Usage");
             }
         }
 

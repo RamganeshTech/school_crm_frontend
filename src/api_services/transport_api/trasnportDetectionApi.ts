@@ -5,7 +5,6 @@ import { Api } from "../../lib/api";
 import { queryClient } from "../../lib/queryClient";
 
 // ---------- Types ----------
-
 export interface IThresholds {
     pingIntervalMovingSec: number;
     pingIntervalStationarySec: number;
@@ -23,6 +22,18 @@ export interface IThresholds {
     maxTripHours: number;
     escalateUnansweredHours: number;
     learningPeriodSchoolDays: number;
+
+    // Route/geofence candidate detection
+    minRecurrenceForRouteSuggestion: number;
+    minUnmatchedCorridorKm: number;
+    minUnmatchedPointDwellMin: number;
+    defaultCorridorWidthM: number;
+    defaultPointRadiusM: number;
+
+    // Auto start/stop (geofence-based)
+    minVehicleSpeedKmh: number;
+    minTripDurationMin: number;
+
 }
 
 export interface IMisuseWeights {

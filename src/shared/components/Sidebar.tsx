@@ -121,17 +121,6 @@ export default function Sidebar({ schoolName, schoollogoUrl, schoolPath, menuIte
         ${isExpanded ? 'w-36 md:w-64' : 'w-10 md:w-20'}`}
         >
             <div className="h-14 flex items-center px-3 border-b border-border border-opacity-50 shrink-0">
-                {/* <Link to={schoolPath} className="flex outline-none items-center gap-4 overflow-hidden w-full">
-                    <div className="w-7 h-7 md:w-10 md:h-10 rounded-xl bg-primary flex items-center justify-center shrink-0 shadow-md shadow-primary/20">
-                        <span className="text-inverse  font-bold text-md md:text-lg">
-                            {schoolName.charAt(0)}
-                        </span>
-                    </div>
-                    <span className={`font-poppins font-semibold text-foreground text-[12px] md:text-lg truncate transition-all duration-300 overflow-hidden
-            ${isExpanded ? 'opacity-100 max-w-[150px]' : 'opacity-0 max-w-0'}`}>
-                        {schoolName}
-                    </span>
-                </Link> */}
 
 
                 {isPlatformAdmin ? (

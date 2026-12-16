@@ -374,9 +374,9 @@ export default function DailyTripLogMain() {
                                                 </Td>
 
                                                 {/* Opening Odo */}
-                                                <Td>
-                                                    <span className="font-mono text-sm bg-surface border border-border px-2 py-1 rounded">
-                                                        {log.openingOdometer}
+                                                <Td className='text-center'>
+                                                    <span className="font-mono text-sm  bg-surface border border-border px-2 py-1 rounded">
+                                                        {log.openingOdometer  || "N/A"}
                                                     </span>
                                                 </Td>
 
@@ -392,7 +392,7 @@ export default function DailyTripLogMain() {
                                                 </Td>
 
                                                 {/* Calculated Distance */}
-                                                <Td>
+                                                <Td className='text-center'>
                                                     {/* {runDistance !== null && runDistance >= 0 ? (
                                                         <span className="font-bold text-success">
                                                             {runDistance} km
@@ -406,7 +406,7 @@ export default function DailyTripLogMain() {
                                                             {log.kmRun} km
                                                         </span>
                                                     ) : (
-                                                        <span className="text-xs text-muted">-</span>
+                                                        <span className="text-xs text-muted font-bold">-</span>
                                                     )}
                                                 </Td>
 

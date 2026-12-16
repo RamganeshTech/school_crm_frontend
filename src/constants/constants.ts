@@ -157,6 +157,7 @@ export const baseManagementMenu: MenuItem[] = [
 
     { name: 'School', path: "/dashboard/school", icon: 'fas fa-building' },
     { name: 'School List', path: "/dashboard/school-list", icon: 'fas fa-layer-group' },
+    { name: 'Performance Usage', path: "/dashboard/usage", icon: 'fas fa-chart-line' },
     // { name: 'Admission', path: "/dashboard/admission-form", icon: 'fas fa-user-graduate' },
     // { name: 'Students', path: "/dashboard/student", icon: 'fas fa-user-group' },
     // { name: 'Records', path: "/dashboard/student-record", icon: 'fas fa-user-group' },
@@ -327,11 +328,11 @@ export const baseManagementMenu: MenuItem[] = [
             },
 
 
-            {
-                name: "Bus Tracker",
-                path: "/dashboard/bus-tracker",
-                icon: "fas fa-location"
-            },
+            // {
+            //     name: "Bus Tracker",
+            //     path: "/dashboard/bus-tracker",
+            //     icon: "fas fa-location"
+            // },
             {
                 name: "Driver Substitution",
                 path: "/dashboard/driver-substitution",

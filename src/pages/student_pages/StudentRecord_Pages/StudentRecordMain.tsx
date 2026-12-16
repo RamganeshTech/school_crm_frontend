@@ -12,7 +12,7 @@ import { Input, Label } from '../../../shared/ui/Input';
 import { TableContainer, THead, Th, TBody, Tr, Td } from '../../../shared/ui/TableLayout';
 import { SearchSelect, type SelectOption } from '../../../shared/ui/SearchSelect';
 import {
-    useExportStudentRecords,
+    // useExportStudentRecords,
     // useGetAllStudentRecords,
     // useDeleteStudentRecord,
     useGetAllStudentRecordsV1
@@ -21,8 +21,8 @@ import { useGetSchoolById } from '../../../api_services/schoolConfig_api/schoola
 import { getAcademicYears } from '../../../utils/utils';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthData } from '../../../hooks/useAuthData';
-import { toast } from '../../../shared/ui/ToastContext';
-import { useRoleCheck } from '../../../hooks/useRoleCheck';
+// import { toast } from '../../../shared/ui/ToastContext';
+// import { useRoleCheck } from '../../../hooks/useRoleCheck';
 // import { useRoleCheck } from '../../../hooks/useRoleCheck';
 // import { toast } from '../../../shared/ui/ToastContext';
 // import { useGetAllStudents } from '../../../api_services/student_api/studentMainApi';
@@ -46,9 +46,9 @@ export default function StudentRecordMain() {
     const [searchInput, setSearchInput] = useState('');
     const debouncedSearch = useDebounce(searchInput, 500);
 
-        const {  isPrincipal, isVicePrincipal, isCorrespondent, isAdmin, isAccountant } = useRoleCheck()
+        // const {  isPrincipal, isVicePrincipal, isCorrespondent, isAdmin, isAccountant } = useRoleCheck()
     
-    const canExport = isPrincipal || isVicePrincipal || isCorrespondent || isAdmin || isAccountant
+    // const canExport = isPrincipal || isVicePrincipal || isCorrespondent || isAdmin || isAccountant
 
     // const canDeleteStudentRecord = isCorrespondent;
 
@@ -78,7 +78,7 @@ export default function StudentRecordMain() {
         classId: filters.classId
     });
 
-    const exportRecordsMutation = useExportStudentRecords();
+    // const exportRecordsMutation = useExportStudentRecords();
 
 
     // Strip out empty string filters before sending to API to avoid backend type errors
@@ -188,24 +188,24 @@ export default function StudentRecordMain() {
 
 
 
-    const handleExport = async () => {
-        try {
-            await exportRecordsMutation.mutateAsync({
-                schoolId,
-                academicYear: filters.academicYear,
-                classId: filters.classId,
-                sectionId: filters.sectionId,
-                search: searchInput,
-                feeStatus: filters.feeStatus,
-                hasConcession: filters.hasConcession,
-            });
+    // const handleExport = async () => {
+    //     try {
+    //         await exportRecordsMutation.mutateAsync({
+    //             schoolId,
+    //             academicYear: filters.academicYear,
+    //             classId: filters.classId,
+    //             sectionId: filters.sectionId,
+    //             search: searchInput,
+    //             feeStatus: filters.feeStatus,
+    //             hasConcession: filters.hasConcession,
+    //         });
 
-            toast.success("Exported Successfully!");
+    //         toast.success("Exported Successfully!");
 
-        } catch (error: any) {
-            toast.error(error.message || "Failed to export student records");
-        }
-    };
+    //     } catch (error: any) {
+    //         toast.error(error.message || "Failed to export student records");
+    //     }
+    // };
 
     // ADD THESE NEW ARRAYS:
     // const statusOptions: SelectOption[] = [
@@ -261,7 +261,7 @@ export default function StudentRecordMain() {
                         </Button>
                     </div> */}
 
-                    <div className="w-full sm:w-auto">
+                    {/*} <div className="w-full sm:w-auto">
                        {canExport && <Button
                             onClick={handleExport}
                             leftIcon={exportRecordsMutation.isPending ? "fas fa-spinner fa-spin" : "fas fa-file-excel"}
@@ -275,6 +275,8 @@ export default function StudentRecordMain() {
                             <span className='block md:hidden'>Export</span>
                         </Button>}
                     </div>
+
+                    */}
 
                     {/* Mobile Filter Toggle */}
                     <div className="w-full sm:w-auto lg:hidden">

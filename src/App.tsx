@@ -8,6 +8,7 @@ import { DashboardHomeRedirect } from './pages/Dashboard/DashboardRedirect';
 const DownloadSection = lazy(() => import( './pages/download_app/DownloadSection'));
 import StudentModuleGuard from './shared/components/StudentModuleGuard';
 import AiFleetReport from './pages/transport_pages/aiFleetReport_pages/AiFleetReport';
+import MonthlyUsage from './pages/monthlyUsage_pages/MonthlyUsage';
 // import DriverSubstitute from './pages/transport_pages/driver_substitute_pages/DriverSubstitute';
 // import GeoFence from './pages/transport_pages/geoFence_pages/GeoFence';
 // import AllBusLive from './pages/transport_pages/allBusLive_pages/AllBusLive';
@@ -292,6 +293,8 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={SUPER_ADMIN_ONLY} />}>
 
                   <Route path="school-list" element={<SchoolListMain />} />
+                  <Route path="usage" element={<MonthlyUsage />} />
+
                 </Route>
 
 
