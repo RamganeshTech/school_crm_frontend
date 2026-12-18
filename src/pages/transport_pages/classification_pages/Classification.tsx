@@ -39,6 +39,7 @@ interface IPerTripAnswer {
 
 interface IClassificationAnswer {
     selectedOption?: ISelectedOption;
+    selectedType?: ISelectedOption;
     note?: string;
     answeredBy?: { _id: string; name: string } | string;
     answeredByRole?: UserRole;
@@ -57,6 +58,8 @@ export interface IClassificationQuestion {
     title: string;
     evidence?: IEvidenceSignal[];
     options?: IQuestionOption[];
+    type?: IQuestionOption[];
+
     perTripBreakdown?: boolean;
     misuseScore?: number;
     status?: ClassificationStatus;
@@ -70,6 +73,7 @@ export interface IClassificationQuestion {
 export interface IAnswerClassificationPayload {
     classificationId: string;
     selectedOptionId: string;
+    selectedTypeId?: string;
     note?: string;
     rememberAsRule: boolean;
     perTrip?: IPerTripAnswer[];
@@ -214,6 +218,7 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
     isDeleting,
 }) => {
     const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+    const [selectedTypeId, setSelectedTypeId] = useState<string | null>(null);
     const [note, setNote] = useState('');
     const [remember, setRemember] = useState(false);
     const [perTripRows, setPerTripRows] = useState<IPerTripAnswer[]>([]);
@@ -236,6 +241,14 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
             toast.error('Select an option before submitting');
             return;
         }
+
+        const needsType = (question.type?.length ?? 0) > 0;
+
+        if (needsType && !selectedTypeId) {
+            toast.error('Select what this place/route is before submitting');
+            return;
+        }
+
         if (question.perTripBreakdown) {
             if (perTripRows.length === 0 || perTripRows.some(r => !r.tripId.trim() || !r.assignedDriverId.trim())) {
                 toast.error('Fill in a trip ID and driver for every row');
@@ -245,6 +258,7 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
         onAnswer({
             classificationId: question._id,
             selectedOptionId,
+            selectedTypeId: needsType ? selectedTypeId! : undefined,
             note: note.trim() || undefined,
             rememberAsRule: remember,
             perTrip: question.perTripBreakdown ? perTripRows : undefined,
@@ -330,9 +344,14 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                 {/* ---------------- resolved view ---------------- */}
                 {status === 'resolved' || status === 'voided' ? (
                     <div className="mt-3 rounded-lg border border-success/30 bg-success/5 p-3">
+                        {/* <p className="text-sm font-semibold text-success">
+                            <i className="fas fa-check-circle mr-1.5" />
+                            {question.answer?.selectedOption?.text ?? 'Resolved'}
+                        </p> */}
                         <p className="text-sm font-semibold text-success">
                             <i className="fas fa-check-circle mr-1.5" />
                             {question.answer?.selectedOption?.text ?? 'Resolved'}
+                            {question.answer?.selectedType?.text ? ` · ${question.answer?.selectedType?.text}` : ''}
                         </p>
                         <p className="mt-1 text-xs text-muted">
                             {answeredByName(question.answer)}
@@ -364,7 +383,9 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                                             <button
                                                 key={opt._id}
                                                 type="button"
-                                                onClick={() => setSelectedOptionId(opt._id)}
+                                                // onClick={() => setSelectedOptionId(opt._id)}
+                                                onClick={() => { setSelectedOptionId(opt._id); setSelectedTypeId(null); }}
+
                                                 disabled={isAnswering}
                                                 className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isSelected
                                                     ? 'border-primary bg-primary text-inverse'
@@ -376,6 +397,34 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                                         );
                                     })}
                                 </div>
+
+
+                                {(question.type?.length ?? 0) > 0 && (
+                                    <div className="mt-3">
+                                        <p className="text-sm font-semibold  tracking-wide text-muted">
+                                            What type is this?
+                                        </p>
+                                        <div className="mt-1.5 flex flex-wrap gap-2">
+                                            {(question.type ?? []).map(t => {
+                                                const isSelected = selectedTypeId === t._id;
+                                                return (
+                                                    <button
+                                                        key={t._id}
+                                                        type="button"
+                                                        onClick={() => setSelectedTypeId(t._id)}
+                                                        disabled={isAnswering}
+                                                        className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isSelected
+                                                            ? 'border-primary bg-primary text-inverse'
+                                                            : 'border-border bg-surface text-foreground hover:border-primary hover:text-primary'
+                                                            }`}
+                                                    >
+                                                        {t.text}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
 
                                 {question.perTripBreakdown && (
                                     <PerTripEditor rows={perTripRows} onChange={setPerTripRows} />
@@ -403,7 +452,8 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                                     <Button
                                         onClick={handleSubmit}
                                         isLoading={isAnswering}
-                                        disabled={!selectedOptionId}
+                                        // disabled={!selectedOptionId}
+                                        disabled={!selectedOptionId || (!!question.type?.length && !selectedTypeId)}
                                         leftIcon="fas fa-check"
                                         className="w-full cursor-pointer sm:w-auto"
                                     >
@@ -590,6 +640,40 @@ const FILTER_TABS: { key: FilterTab; label: string }[] = [
 //         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 36).toISOString(),
 //         updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
 //     },
+
+//     {
+//         _id: "dummy-q-1040",
+//         category: "unmatched_point",
+//         severity: "medium",
+//         routedRole: ["administrator"],
+//         refModel: "GeofenceCandidateModel",
+//         refId: "65f1a2b3c4d5e6f7a8b9c0d2",
+//         title: "Bus TN-BQ-2028 (ID: 65f1...), driven by Senthil R, travelled an unrecognised stop 3 time(s), most recently on 05 Dec 2026, 18:42 (Trip 65f1...). What is this place?",
+//         evidence: [
+//             { label: "Occurrences", weight: 0, score: 0, detail: "3 trips stopped here, not matching any known place" },
+//             { label: "Dwell time", weight: 0, score: 0, detail: "Most recent stop: 22 min" }
+//         ],
+//         options: [
+//             { _id: "optA1", text: "Yes, add as a new place" },
+//             { _id: "optA2", text: "No, ignore" },
+//             { _id: "optA3", text: "Wait for more trips" }
+//         ],
+//         type: [
+//             { _id: "typA1", text: "School" },
+//             { _id: "typA2", text: "Depot" },
+//             { _id: "typA3", text: "Workshop" },
+//             { _id: "typA4", text: "Fuel pump" },
+//             { _id: "typA5", text: "Route stop" },
+//             { _id: "typA6", text: "Home" },
+//             { _id: "typA7", text: "Approved halt (meal)" }
+//         ],
+//         perTripBreakdown: false,
+//         misuseScore: 0,
+//         status: "open",
+//         generatedBy: "ai",
+//         createdAt: "2026-12-05T18:45:00.000Z",
+//         updatedAt: "2026-12-05T18:45:00.000Z"
+//     }
 // ];
 
 const Classification: React.FC = () => {
@@ -609,12 +693,13 @@ const Classification: React.FC = () => {
     // const apiQuestions: IClassificationQuestion[] = useMemo(() => data ?? [], [data]);
 
     // const questions: IClassificationQuestion[] = useMemo(() => {
-    //     if (apiQuestions.length > 0) return apiQuestions;
+    //     // if (apiQuestions.length > 0) return apiQuestions;
     //     if (!USE_DUMMY_DATA) return [];
     //     // client-side filter so the tabs still behave with dummy data
     //     if (filter === 'all') return DUMMY_CLASSIFICATIONS;
     //     return DUMMY_CLASSIFICATIONS.filter(q => q.status === filter);
     // }, [apiQuestions, filter]);
+
 
     const handleAnswer = async (payload: IAnswerClassificationPayload) => {
         try {

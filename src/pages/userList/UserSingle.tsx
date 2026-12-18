@@ -19,9 +19,7 @@ import { TypeBadge } from '../transport_pages/driver_substitute_pages/DriverSubs
 import { formatDate } from '../../utils/utils';
 
 
-// type TabType = 'profile' | 'details' | 'documents';
-export type EmployeeProfileTabType = 'profile' | 'professional' | 'contact' | 'bank' | 'education' | 'salary' | 'documents' | "id";
-
+export type EmployeeProfileTabType = 'profile' | 'professional' | 'contact' | 'bank' | 'education' | 'salary' | 'documents' | "id" | "attendance";
 
 
 export default function UserSingle() {

@@ -5,12 +5,14 @@ import { EducationDetailsTab } from './EducationDetailsTab';
 import { SalarySlipsTab } from './SalarySlipsTab';
 import { DocumentsTab } from './DocumentsTab';
 import { UserIdTab } from './UserIdTab';
+import { UserAttendanceTab } from './UserAttendanceTab';
+import type { EmployeeProfileTabType } from '../UserSingle';
 
-export type EmployeeProfileTabType = 'profile' | 'professional' | 'contact' | 'bank' | 'education' | 'salary' | 'documents' | "id";
 
 export const EMPLOYEE_PROFILE_TABS: { key: EmployeeProfileTabType; label: string; icon: string }[] = [
     { key: 'professional', label: 'Professional Details', icon: 'fas fa-briefcase' },
     { key: 'contact', label: 'Contact Information', icon: 'fas fa-address-card' },
+    { key: 'attendance', label: 'Attendance', icon: 'fas fa-calendar-check' },
     { key: 'bank', label: 'Bank Details', icon: 'fas fa-building-columns' },
     { key: 'education', label: 'Education', icon: 'fas fa-graduation-cap' },
     { key: 'salary', label: 'Salary Slips', icon: 'fas fa-file-invoice-dollar' },
@@ -63,13 +65,14 @@ export function UserProfileComponents({
                     appointmentLetter={validProfile?.appointmentLetter}
                 />
             );
+        case 'attendance':
+            return <UserAttendanceTab schoolId={schoolId} canEdit={canEdit} />;
         case 'id':
             return (
-              
                 <UserIdTab
                     userId={userId} schoolId={schoolId} validProfile={validProfile}
                     hasProfile={hasProfile} isLoading={isLoading} refetch={refetch} canEdit={canEdit}
-                    // formatRole={formatRole}
+                // formatRole={formatRole}
                 />
             );
         default:

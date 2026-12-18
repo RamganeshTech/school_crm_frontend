@@ -13,6 +13,7 @@ export type GeofenceType =
     | "Route stop"
     | "Approved halt (meal)"
     | "Route corridor"
+    | "Home"
 
 
 export type GeofenceKind = "point" | "corridor";
@@ -28,6 +29,7 @@ export type GeofenceTag =
     | "service"
     | "fuel"
     | "route"
+    | "home"
     | "break-approved";
 
 export interface IActiveHours {
