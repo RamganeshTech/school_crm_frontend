@@ -302,3 +302,43 @@ export const useGetFuelEfficiency = (params: IFuelEfficiencyParams, enabled:bool
         enabled: enabled && !!params.schoolId,
     });
 };
+
+
+export interface IBusTravelRankingRow {
+    busId: string;
+    busNumber: string | null;
+    registrationNo: string | null;
+    totalTrackedKm: number;
+    totalOdometerKm: number;
+    tripsLogged: number;
+    tripsWithOdometer: number;
+}
+
+export interface IBusTravelRankingResponse {
+    ok: boolean;
+    message?: string;
+    rangeType: string;
+    startDate: string;
+    endDate: string;
+    totalBuses: number;
+    data: IBusTravelRankingRow[];
+}
+
+export const useGetBusTravelRanking = (params: IFleetIntelligenceParams, enabled: boolean) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['busTravelRanking', params],
+        queryFn: async () => {
+            checkPermission(currentRole, ["administrator", "correspondent", "principal", "viceprincipal"]);
+
+            const { data } = await Api.get<IBusTravelRankingResponse>('/api/transport/fleet-intelligence/bus-travel-ranking', {
+                params,
+            });
+
+            if (!data.ok) throw new Error(data.message || 'Failed to fetch bus travel ranking');
+            return data;
+        },
+        enabled: enabled && !!params.schoolId,
+    });
+};

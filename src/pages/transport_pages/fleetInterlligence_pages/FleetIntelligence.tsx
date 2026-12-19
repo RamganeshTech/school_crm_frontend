@@ -9,6 +9,7 @@ import KmDiscrepancyChart from "./KmDiscrepancyChart";
 import { useAuthData } from "../../../hooks/useAuthData";
 import FleetIntelligenceWatchlist from "./FleetIntelligenceWatchlist";
 import FuelEfficiencyChart from "./FuelEfficiencyChart";
+import BusTravelRankingChart from "./BusTravelRankingChart";
 
 const RANGE_OPTIONS: { value: DateRangeType; label: string }[] = [
     { value: "today", label: "Today" },
@@ -100,11 +101,13 @@ export default function FleetIntelligence() {
                     <KmDiscrepancyChart params={params} enabled={!isCustomIncomplete} />
 
 
-                    {/* <div className="sm:col-span-1 lg:col-span-2"> */}
                     <div className="flex sm:col-span-1 lg:col-span-2">
                         <FuelEfficiencyChart params={params} enabled={!isCustomIncomplete} />
                     </div>
                 </div>
+
+                <BusTravelRankingChart params={params} enabled={!isCustomIncomplete} />
+
 
                 <FleetIntelligenceWatchlist params={params} enabled={!isCustomIncomplete} />
             </div>
