@@ -18,6 +18,7 @@ import { Api } from "../../lib/api";
 // }
 
 export interface IDailyTripLog {
+    _id:string
     schoolId: string;
     busId: any;
     date: string;
@@ -286,3 +287,73 @@ export const useGetBusTripAnalytics = (
     });
 };
 
+
+
+
+// --- Hook: Get Bus Km Comparison (GPS trackedKm vs manual odometer) ---
+export const useGetBusKmComparison = (
+    busId: string | undefined,
+    params?: { rangeType?: string; startDate?: string; endDate?: string }
+) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['busKmComparison', busId, params],
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, [
+                    "correspondent", "administrator", "principal", "viceprincipal"
+                ]);
+
+                const { data } = await Api.get(`/api/transport/dailytriplog/analytics/bus/km-comparison/${busId}`, {
+                    params
+                });
+
+                if (data.ok) {
+                    return data.data;
+                } else {
+                    throw new Error(data.message || 'Failed to fetch km comparison');
+                }
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+                throw new Error(errorMessage, { cause: error });
+            }
+        },
+        enabled: !!busId,
+    });
+};
+
+
+
+// --- Hook: Get Bus Travelled Routes (map paths + frequency-merged segments) ---
+export const useGetBusTravelledRoutes = (
+    busId: string | undefined,
+    params?: { rangeType?: string; startDate?: string; endDate?: string; gridMeters?: number; minFrequency?: number }
+) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ['busTravelledRoutes', busId, params],
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, [
+                    "correspondent", "administrator", "principal", "viceprincipal"
+                ]);
+
+                const { data } = await Api.get(`/api/transport/dailytriplog/analytics/bus/travelled-routes/${busId}`, {
+                    params
+                });
+
+                if (data.ok) {
+                    return data.data;
+                } else {
+                    throw new Error(data.message || 'Failed to fetch travelled routes');
+                }
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+                throw new Error(errorMessage, { cause: error });
+            }
+        },
+        enabled: !!busId,
+    });
+};

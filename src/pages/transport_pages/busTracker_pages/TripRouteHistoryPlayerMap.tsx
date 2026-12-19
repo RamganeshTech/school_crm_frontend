@@ -3,16 +3,54 @@ import { MapContainer, TileLayer, Marker, Polyline, useMap } from "react-leaflet
 import L, { type LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
+// import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+// import markerIcon from "leaflet/dist/images/marker-icon.png";
+// import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png?url";
+// import markerIcon from "leaflet/dist/images/marker-icon.png?url";
+// import markerShadow from "leaflet/dist/images/marker-shadow.png?url";
 import { useTripLocationHistory } from "../../../api_services/transport_api/locationLogApi";
 
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: markerIcon2x,
-    iconUrl: markerIcon,
-    shadowUrl: markerShadow,
-});
+import { renderToStaticMarkup } from "react-dom/server";
+import { Bus } from "lucide-react";
+
+export function makeBusIcon(color: string) {
+    const html = renderToStaticMarkup(
+        <div
+            style={{
+                background: color,
+                width: 32,
+                height: 32,
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 1px 4px rgba(0,0,0,0.4)",
+                border: "2px solid white",
+            }}
+        >
+            <Bus size={18} color="white" strokeWidth={2.5} />
+        </div>
+    );
+
+    return L.divIcon({
+        html,
+        className: "", // important: clears Leaflet's default marker styling/box
+        iconSize: [32, 32],
+        iconAnchor: [16, 16], // center the icon on the coordinate
+    });
+}
+
+export const startIcon = makeBusIcon("#16a34a");   // green = start
+export const endIcon = makeBusIcon("#dc2626");     // red = end
+export const currentIcon = makeBusIcon("#4F46E5"); // indigo = current/live position
+
+// L.Icon.Default.mergeOptions({
+//     iconRetinaUrl: markerIcon2x,
+//     iconUrl: markerIcon,
+//     shadowUrl: markerShadow,
+// });
 
 interface TripRouteHistoryPlayerMapProps {
     tripId: string;
@@ -140,9 +178,13 @@ export default function TripRouteHistoryPlayerMap({ tripId, schoolId }: TripRout
                     {/* Portion travelled so far, highlighted */}
                     <Polyline positions={traveledPath} pathOptions={{ color: "#4F46E5", weight: 4 }} />
 
-                    <Marker position={startPoint} />
+                    {/* <Marker position={startPoint} />
                     <Marker position={endPoint} />
-                    <Marker position={currentPoint} />
+                    <Marker position={currentPoint} /> */}
+
+                    <Marker position={startPoint} icon={startIcon} />
+                    <Marker position={endPoint} icon={endIcon} />
+                    <Marker position={currentPoint} icon={currentIcon} />
 
                     <FollowMarker position={currentPoint} follow={follow} />
                 </MapContainer>

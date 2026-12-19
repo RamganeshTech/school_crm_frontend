@@ -99,25 +99,6 @@ export default function FleetIntelligence() {
                 <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <KmDiscrepancyChart params={params} enabled={!isCustomIncomplete} />
 
-                    {/* {[
-                        { title: "Fuel efficiency trends", icon: "fas fa-gas-pump" },
-                        { title: "Route adherence breakdown", icon: "fas fa-map-location-dot" },
-                    ].map((c) => (
-                        <div
-                            key={c.title}
-                            className="flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-surface p-5 text-center shadow-sm sm:p-6"
-                        >
-                            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sub-header">
-                                <i className={`${c.icon} text-xl text-muted`}></i>
-                            </div>
-                            <div>
-                                <p className="text-sm font-semibold text-foreground">{c.title}</p>
-                                <span className="mt-1 inline-block rounded-full bg-primary-soft/30 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-                                    Coming soon
-                                </span>
-                            </div>
-                        </div>
-                    ))} */}
 
                     {/* <div className="sm:col-span-1 lg:col-span-2"> */}
                     <div className="flex sm:col-span-1 lg:col-span-2">

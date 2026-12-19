@@ -1,17 +1,17 @@
 import { MapContainer, TileLayer, Marker, Polyline } from "react-leaflet";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
+// import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+// import markerIcon from "leaflet/dist/images/marker-icon.png";
+// import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { useTripLocationHistory } from "../../../api_services/transport_api/locationLogApi";
+import { endIcon, startIcon } from "./TripRouteHistoryPlayerMap";
 
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: markerIcon2x,
-    iconUrl: markerIcon,
-    shadowUrl: markerShadow,
-});
+// L.Icon.Default.mergeOptions({
+//     iconRetinaUrl: markerIcon2x,
+//     iconUrl: markerIcon,
+//     shadowUrl: markerShadow,
+// });
 
 interface TripRouteHistoryMapProps {
     tripId: string;
@@ -55,8 +55,10 @@ export default function TripRouteHistoryMap({ tripId, schoolId }: TripRouteHisto
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 />
-                <Marker position={startPoint} />
-                <Marker position={endPoint} />
+                {/* <Marker position={startPoint} />
+                <Marker position={endPoint} /> */}
+                <Marker position={startPoint} icon={startIcon} />
+                <Marker position={endPoint} icon={endIcon} />
                 <Polyline positions={route} />
             </MapContainer>
         </div>

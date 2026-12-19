@@ -67,7 +67,7 @@ export default function BusFuelAnalytics({ busId, rangeType, dateParams }: BusFu
         const spendValues = allLabels.map((label: any) => spendMap.get(label) || 0);
         const quantityValues = allLabels.map((label: any) => quantityMap.get(label) || 0);
 
-              return {
+        return {
             labels: allLabels,
             datasets: [
                 {
@@ -100,7 +100,7 @@ export default function BusFuelAnalytics({ busId, rangeType, dateParams }: BusFu
                     order: 1,
                 },
             ],
-        }; 
+        };
     }, [data, isYearView]);
 
     const chartOptions = {
@@ -170,7 +170,7 @@ export default function BusFuelAnalytics({ busId, rangeType, dateParams }: BusFu
             </h4>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {/* <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <StatCard label="Total Spent" value={`₹${summary.totalAmountSpent || 0}`} icon="fa-indian-rupee-sign" />
                 <StatCard label="Total Fuel" value={`${summary.totalFuelQuantity || 0} L`} icon="fa-droplet" />
                 <StatCard label="Fill-Ups" value={summary.totalFillUps || 0} icon="fa-gas-pump" />
@@ -178,6 +178,18 @@ export default function BusFuelAnalytics({ busId, rangeType, dateParams }: BusFu
                     label="Mileage"
                     value={summary.mileageKmPerLitre ? `${summary.mileageKmPerLitre} km/L` : 'N/A'}
                     icon="fa-gauge-high"
+                />
+            </div> */}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <StatCard label="Total Spent" value={`₹${summary.totalAmountSpent || 0}`} icon="fa-indian-rupee-sign" color="emerald" />
+                <StatCard label="Total Fuel" value={`${summary.totalFuelQuantity || 0} L`} icon="fa-droplet" color="sky" />
+                <StatCard label="Fill-Ups" value={summary.totalFillUps || 0} icon="fa-gas-pump" color="amber" />
+                <StatCard
+                    label="Mileage"
+                    value={summary.mileageKmPerLitre ? `${summary.mileageKmPerLitre} km/L` : 'N/A'}
+                    icon="fa-gauge-high"
+                    color="indigo"
                 />
             </div>
 
@@ -189,12 +201,35 @@ export default function BusFuelAnalytics({ busId, rangeType, dateParams }: BusFu
     );
 }
 
-const StatCard = ({ label, value, icon }: { label: string; value: string | number; icon: string }) => (
-    <div className="bg-background border border-border/60 rounded-lg p-3 flex flex-col gap-1">
-        <div className="flex items-center gap-1.5 text-muted text-[10px] font-semibold uppercase tracking-wide">
-            <i className={`fas ${icon}`}></i>
-            {label}
+// const StatCard = ({ label, value, icon }: { label: string; value: string | number; icon: string }) => (
+//     <div className="bg-background border border-border/60 rounded-lg p-3 flex flex-col gap-1">
+//         <div className="flex items-center gap-1.5 text-muted text-[10px] font-semibold uppercase tracking-wide">
+//             <i className={`fas ${icon}`}></i>
+//             {label}
+//         </div>
+//         <p className="text-sm sm:text-base font-bold text-foreground">{value}</p>
+//     </div>
+// );
+
+const colorMap = {
+    emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-600', bar: 'bg-emerald-500', ring: 'group-hover:ring-emerald-200' },
+    sky: { bg: 'bg-sky-50', icon: 'text-sky-600', bar: 'bg-sky-500', ring: 'group-hover:ring-sky-200' },
+    amber: { bg: 'bg-amber-50', icon: 'text-amber-600', bar: 'bg-amber-500', ring: 'group-hover:ring-amber-200' },
+    indigo: { bg: 'bg-indigo-50', icon: 'text-indigo-600', bar: 'bg-indigo-500', ring: 'group-hover:ring-indigo-200' },
+};
+
+const StatCard = ({ label, value, icon, color }: { label: string; value: string | number; icon: string; color: keyof typeof colorMap }) => {
+    const c = colorMap[color];
+    return (
+        <div className={`group relative overflow-hidden bg-surface border border-border/60 rounded-xl p-3.5 flex flex-col gap-2 shadow-sm hover:shadow-md ring-1 ring-transparent ${c.ring} transition-all duration-200`}>
+            <span className={`absolute top-0 left-0 h-1 w-full ${c.bar}`}></span>
+            <div className="flex items-center justify-between">
+                <span className="text-muted text-[10px] font-semibold uppercase tracking-wide">{label}</span>
+                <span className={`h-7 w-7 rounded-lg ${c.bg} flex items-center justify-center`}>
+                    <i className={`fas ${icon} ${c.icon} text-xs`}></i>
+                </span>
+            </div>
+            <p className="text-lg font-bold text-foreground tracking-tight">{value}</p>
         </div>
-        <p className="text-sm sm:text-base font-bold text-foreground">{value}</p>
-    </div>
-);
+    );
+};

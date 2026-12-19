@@ -14,7 +14,8 @@ import { useRoleCheck } from '../../../hooks/useRoleCheck';
 import { useGetBusDropDown } from '../../../api_services/transport_api/busApi';
 import {
     useGetAllDailyTripLogsInfinite,
-    useDeleteDailyTripLog
+    useDeleteDailyTripLog,
+    type IDailyTripLog
 } from '../../../api_services/transport_api/dailyTripLogApi';
 import DailyTripLogModal from './DailyTripLogModal';
 import Slider from 'rc-slider';
@@ -63,7 +64,7 @@ export default function DailyTripLogMain() {
         }));
     }, [busesData]);
 
-        const debouncedFilters = useDebounce(filters, 500);
+    const debouncedFilters = useDebounce(filters, 500);
 
 
     // 2. Fetch Infinite Trip Logs
@@ -190,8 +191,8 @@ export default function DailyTripLogMain() {
 
                 {/* LEFT PANEL: Filters (30%) */}
                 <div className={`
-                    fixed inset-y-0 left-0 z-50 w-[280px] bg-surface border border-border rounded-xl p-5 flex flex-col gap-5 shadow-2xl transition-transform duration-300 ease-in-out
-                    lg:static lg:w-[30%] lg:min-w-[280px] lg:max-w-[350px] lg:shrink-0 lg:rounded-xl lg:shadow-sm lg:translate-x-0 lg:border lg:z-auto
+                    fixed inset-y-0 left-0 z-50 w-[210px] bg-surface border border-border rounded-xl !p-3 flex flex-col gap-5 shadow-2xl transition-transform duration-300 ease-in-out
+                    lg:static lg:w-[30%] lg:min-w-[210px] lg:max-w-[310px] lg:shrink-0 lg:rounded-xl lg:shadow-sm lg:translate-x-0 lg:border lg:z-auto
                     ${isMobileFilterOpen ? 'translate-x-0' : '-translate-x-full'}
                     overflow-y-auto custom-scrollbar
                 `}>
@@ -317,10 +318,11 @@ export default function DailyTripLogMain() {
                             <tr>
                                 <Th className="w-16 text-center">S.No</Th>
                                 <Th>Date</Th>
+                                <Th>Ref No</Th>
                                 <Th>Bus Details</Th>
                                 <Th>Opening (km)</Th>
                                 <Th>Closing (km)</Th>
-                                <Th>Distance Run</Th>
+                                {/* <Th>Distance Run</Th> */}
                                 <Th className="text-center">Actions</Th>
                             </tr>
                         </THead>
@@ -344,7 +346,7 @@ export default function DailyTripLogMain() {
                                 </tr>
                             ) : tripLogs.length > 0 ? (
                                 <>
-                                    {tripLogs.map((log: any, index: number) => {
+                                    {tripLogs.map((log:IDailyTripLog, index: number) => {
                                         // const runDistance = log.closingOdometer ? (log.closingOdometer - log.openingOdometer) : null;
                                         // const runDistance = log.closingOdometer ? Number((log.closingOdometer - log.openingOdometer).toFixed(2)) : null;
 
@@ -363,6 +365,12 @@ export default function DailyTripLogMain() {
                                                     </p>
                                                 </Td>
 
+                                                <Td>
+                                                    <p className="font-semibold text-foreground">
+                                                        {log.dailyLogNo}
+                                                    </p>
+                                                </Td>
+
                                                 {/* Bus Details */}
                                                 <Td>
                                                     <p className="font-semibold text-foreground">
@@ -376,7 +384,7 @@ export default function DailyTripLogMain() {
                                                 {/* Opening Odo */}
                                                 <Td className='text-center'>
                                                     <span className="font-mono text-sm  bg-surface border border-border px-2 py-1 rounded">
-                                                        {log.openingOdometer  || "N/A"}
+                                                        {log.openingOdometer || "N/A"}
                                                     </span>
                                                 </Td>
 
@@ -392,14 +400,8 @@ export default function DailyTripLogMain() {
                                                 </Td>
 
                                                 {/* Calculated Distance */}
-                                                <Td className='text-center'>
-                                                    {/* {runDistance !== null && runDistance >= 0 ? (
-                                                        <span className="font-bold text-success">
-                                                            {runDistance} km
-                                                        </span>
-                                                    ) : (
-                                                        <span className="text-xs text-muted">-</span>
-                                                    )} */}
+                                                {/* <Td className='text-center'>
+                                                   
 
                                                     {log.kmRun !== undefined && log.kmRun !== null ? (
                                                         <span className="font-bold text-success">
@@ -408,7 +410,7 @@ export default function DailyTripLogMain() {
                                                     ) : (
                                                         <span className="text-xs text-muted font-bold">-</span>
                                                     )}
-                                                </Td>
+                                                </Td> */}
 
                                                 {/* Actions */}
                                                 <Td className="text-right">
