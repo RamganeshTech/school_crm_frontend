@@ -22,23 +22,7 @@ const CHART_COLORS = {
 export default function KmDiscrepancyChart({ params, enabled = true }: KmDiscrepancyChartProps) {
     const { data, isLoading, isError, error } = useGetKmComparisonSummary(params, enabled);
 
-    // const summary = data?.data;
-    // const gapKm = summary ? Number(Math.abs(summary.totalKmRun - summary.totalTrackedKm).toFixed(1)) : 0;
-
-    // const chartData = useMemo(
-    //     () => ({
-    //         labels: ["Odometer km", "GPS tracked km"],
-    //         datasets: [
-    //             {
-    //                 data: [summary?.totalKmRun ?? 0, summary?.totalTrackedKm ?? 0],
-    //                 backgroundColor: [CHART_COLORS.odometer, CHART_COLORS.gps],
-    //                 borderWidth: 0,
-    //             },
-    //         ],
-    //     }),
-    //     [summary]
-    // );
-
+    
     const summary = data?.data;
     const totalKmRun = summary?.totalKmRun ?? 0;
     const totalTrackedKm = summary?.totalTrackedKm ?? 0;
@@ -98,53 +82,9 @@ export default function KmDiscrepancyChart({ params, enabled = true }: KmDiscrep
                         {error instanceof Error && <p className="mt-1 text-xs text-muted">{error.message}</p>}
                     </div>
                 </div>
-                // ) : !summary || summary.tripsCompared === 0 ? (
-                //     <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-                //         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sub-header">
-                //             <i className="fas fa-road-circle-exclamation text-xl text-muted"></i>
-                //         </div>
-                //         <div>
-                //             <p className="text-sm font-semibold text-foreground">No odometer entries yet</p>
-                //             <p className="mt-1 text-xs text-muted">
-                //                 No trips with a manually entered km for this range yet.
-                //             </p>
-                //         </div>
-                //     </div>
+              
             ) : (
-                // <div className="flex flex-col items-center gap-4">
-                //     <div className="relative h-36 w-36 shrink-0">
-                //         <Doughnut
-                //             data={chartData}
-                //             options={{
-                //                 maintainAspectRatio: false,
-                //                 cutout: "65%",
-                //                 plugins: { legend: { display: false } },
-                //             }}
-                //         />
-                //     </div>
-                //     <div className="grid w-full grid-cols-2 gap-3">
-                //         <div className="rounded-xl bg-sub-header p-4">
-                //             <div className="mb-1 flex items-center gap-1.5">
-                //                 <span
-                //                     className="h-2 w-2 rounded-full"
-                //                     style={{ backgroundColor: CHART_COLORS.odometer }}
-                //                 ></span>
-                //                 <p className="text-xs font-medium text-muted">Odometer km</p>
-                //             </div>
-                //             <p className="text-2xl font-bold text-foreground">{summary.totalKmRun}</p>
-                //         </div>
-                //         <div className="rounded-xl bg-sub-header p-4">
-                //             <div className="mb-1 flex items-center gap-1.5">
-                //                 <span
-                //                     className="h-2 w-2 rounded-full"
-                //                     style={{ backgroundColor: CHART_COLORS.gps }}
-                //                 ></span>
-                //                 <p className="text-xs font-medium text-muted">GPS tracked km</p>
-                //             </div>
-                //             <p className="text-2xl font-bold text-foreground">{summary.totalTrackedKm}</p>
-                //         </div>
-                //     </div>
-
+              
                 <div className="flex flex-col items-center gap-4">
                     <div className="relative h-36 w-36 shrink-0">
                         <Doughnut

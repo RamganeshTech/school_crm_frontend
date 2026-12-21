@@ -319,9 +319,20 @@ export default function DailyTripLogMain() {
                                 <Th className="w-16 text-center">S.No</Th>
                                 <Th>Date</Th>
                                 <Th>Ref No</Th>
+                                <Th>Driver</Th>
                                 <Th>Bus Details</Th>
-                                <Th>Opening (km)</Th>
-                                <Th>Closing (km)</Th>
+                                {/* <Th>Opening (km)</Th>
+                                <Th>Closing (km)</Th> */}
+
+
+                                {/* <Th>Odometer (km)</Th> */}
+
+                                <Th>
+                                    <div className="flex flex-col items-center leading-tight">
+                                        <span>Odometer (km)</span>
+                                        <span className="text-[10px] font-medium  text-muted mt-0.5">Start → End</span>
+                                    </div>
+                                </Th>
                                 {/* <Th>Distance Run</Th> */}
                                 <Th className="text-center">Actions</Th>
                             </tr>
@@ -346,7 +357,7 @@ export default function DailyTripLogMain() {
                                 </tr>
                             ) : tripLogs.length > 0 ? (
                                 <>
-                                    {tripLogs.map((log:IDailyTripLog, index: number) => {
+                                    {tripLogs.map((log: IDailyTripLog, index: number) => {
                                         // const runDistance = log.closingOdometer ? (log.closingOdometer - log.openingOdometer) : null;
                                         // const runDistance = log.closingOdometer ? Number((log.closingOdometer - log.openingOdometer).toFixed(2)) : null;
 
@@ -357,10 +368,24 @@ export default function DailyTripLogMain() {
                                                 </Td>
 
                                                 {/* Date */}
+                                                {/* <Td>
+                                                    <p className="font-semibold text-foreground">
+                                                        {new Date(log.date).toLocaleDateString('en-IN', {
+                                                            day: '2-digit', month: 'short', year: 'numeric'
+                                                        })}
+                                                    </p>
+                                                </Td> */}
+
+
                                                 <Td>
                                                     <p className="font-semibold text-foreground">
                                                         {new Date(log.date).toLocaleDateString('en-IN', {
                                                             day: '2-digit', month: 'short', year: 'numeric'
+                                                        })}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {new Date(log.date).toLocaleTimeString('en-IN', {
+                                                            hour: '2-digit', minute: '2-digit'
                                                         })}
                                                     </p>
                                                 </Td>
@@ -369,6 +394,42 @@ export default function DailyTripLogMain() {
                                                     <p className="font-semibold text-foreground">
                                                         {log.dailyLogNo}
                                                     </p>
+                                                </Td>
+
+                                                {/* <Td>
+                                                    <p className="font-semibold text-foreground">
+                                                        {log?.driverId?.userName}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Ph: {log?.driverId?.phoneNo}
+                                                    </p>
+                                                </Td> */}
+
+
+                                                <Td>
+                                                    <div className="flex items-center gap-2.5">
+                                                        {log?.driverId?.profileImage?.url ? (
+                                                            <img
+                                                                src={log.driverId.profileImage.url}
+                                                                alt={log?.driverId?.userName || 'Driver'}
+                                                                className="w-8 h-8 rounded-full object-cover shrink-0 border border-border"
+                                                            />
+                                                        ) : (
+                                                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                                <span className="text-primary text-xs font-semibold">
+                                                                    {log?.driverId?.userName?.charAt(0)?.toUpperCase() || '?'}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                        <div>
+                                                            <p className="font-semibold text-foreground leading-tight">
+                                                                {log?.driverId?.userName}
+                                                            </p>
+                                                            <p className="text-xs text-muted-foreground mt-0.5">
+                                                                Ph: {log?.driverId?.phoneNo}
+                                                            </p>
+                                                        </div>
+                                                    </div>
                                                 </Td>
 
                                                 {/* Bus Details */}
@@ -381,14 +442,12 @@ export default function DailyTripLogMain() {
                                                     </p>
                                                 </Td>
 
-                                                {/* Opening Odo */}
-                                                <Td className='text-center'>
+                                                {/* <Td className='text-center'>
                                                     <span className="font-mono text-sm  bg-surface border border-border px-2 py-1 rounded">
                                                         {log.openingOdometer || "N/A"}
                                                     </span>
                                                 </Td>
 
-                                                {/* Closing Odo */}
                                                 <Td>
                                                     {log.closingOdometer ? (
                                                         <span className="font-mono text-sm bg-surface border border-border px-2 py-1 rounded">
@@ -397,20 +456,26 @@ export default function DailyTripLogMain() {
                                                     ) : (
                                                         <span className="text-xs text-warning bg-warning/10 px-2 py-1 rounded border border-warning/20">Pending</span>
                                                     )}
+                                                </Td> */}
+
+                                                <Td className='text-center'>
+                                                    <div className="inline-flex items-center gap-1.5">
+                                                        <span className="font-mono text-sm bg-surface border border-border px-2 py-1 rounded">
+                                                            {log.openingOdometer || "N/A"}
+                                                        </span>
+                                                        <span className="text-xs text-muted">→</span>
+                                                        {log.closingOdometer ? (
+                                                            <span className="font-mono text-sm bg-surface border border-border px-2 py-1 rounded">
+                                                                {log.closingOdometer}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-xs text-warning bg-warning/10 px-2 py-1 rounded border border-warning/20">
+                                                                Pending
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </Td>
 
-                                                {/* Calculated Distance */}
-                                                {/* <Td className='text-center'>
-                                                   
-
-                                                    {log.kmRun !== undefined && log.kmRun !== null ? (
-                                                        <span className="font-bold text-success">
-                                                            {log.kmRun} km
-                                                        </span>
-                                                    ) : (
-                                                        <span className="text-xs text-muted font-bold">-</span>
-                                                    )}
-                                                </Td> */}
 
                                                 {/* Actions */}
                                                 <Td className="text-right">

@@ -23,11 +23,12 @@ import { Input, Label } from "../../../shared/ui/Input";
 import { Button } from "../../../shared/ui/Button";
 import { SideModal } from "../../../shared/ui/SideModal";
 import { SearchSelect } from "../../../shared/ui/SearchSelect";
+import { FlyToLocation, MapSearchBox } from "./MapSearchBox";
 
 /* ============================================================
    Static config
    ============================================================ */
-const GEOFENCE_TYPES: GeofenceType[] = [
+export const GEOFENCE_TYPES: GeofenceType[] = [
     "School",
     "Depot",
     "Workshop",
@@ -37,7 +38,7 @@ const GEOFENCE_TYPES: GeofenceType[] = [
     "Home",
 ];
 
-const TYPE_COLOR: Record<GeofenceType, string> = {
+export const TYPE_COLOR: Record<GeofenceType, string> = {
     School: "#059669",
     Depot: "#059669",
     Workshop: "#0284C7",
@@ -48,7 +49,7 @@ const TYPE_COLOR: Record<GeofenceType, string> = {
     Home: "#DB2777",
 };
 
-const TYPE_ICON: Record<GeofenceType, string> = {
+export const TYPE_ICON: Record<GeofenceType, string> = {
     School: "fa-school",
     Depot: "fa-warehouse",
     Workshop: "fa-screwdriver-wrench",
@@ -193,8 +194,28 @@ export default function GeoFence() {
     const updateMutation = useUpdateGeofence();
     const deleteMutation = useDeleteGeofence();
 
+    const [pointSearchTarget, setPointSearchTarget] = useState<[number, number] | null>(null);
+    const [corridorSearchTarget, setCorridorSearchTarget] = useState<[number, number] | null>(null);
+
 
     const [routeLoading, setRouteLoading] = useState(false);
+
+    // useEffect(() => {
+    //     if (form.routeClickedPoints.length < 2) {
+    //         setForm((f) => ({ ...f, routeComputedPath: [] }));
+    //         return;
+    //     }
+    //     let cancelled = false;
+    //     setRouteLoading(true);
+    //     buildRoadRoute(form.routeClickedPoints).then((path) => {
+    //         if (!cancelled) {
+    //             setForm((f) => ({ ...f, routeComputedPath: path }));
+    //             setRouteLoading(false);
+    //         }
+    //     });
+    //     return () => { cancelled = true; };
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [form.routeClickedPoints]);
 
     useEffect(() => {
         if (form.routeClickedPoints.length < 2) {
@@ -202,14 +223,16 @@ export default function GeoFence() {
             return;
         }
         let cancelled = false;
-        setRouteLoading(true);
-        buildRoadRoute(form.routeClickedPoints).then((path) => {
-            if (!cancelled) {
-                setForm((f) => ({ ...f, routeComputedPath: path }));
-                setRouteLoading(false);
-            }
-        });
-        return () => { cancelled = true; };
+        const timer = setTimeout(() => {
+            setRouteLoading(true);
+            buildRoadRoute(form.routeClickedPoints).then((path) => {
+                if (!cancelled) {
+                    setForm((f) => ({ ...f, routeComputedPath: path }));
+                    setRouteLoading(false);
+                }
+            });
+        }, 400);
+        return () => { cancelled = true; clearTimeout(timer); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [form.routeClickedPoints]);
 
@@ -867,6 +890,8 @@ export default function GeoFence() {
                                 <div className="h-[220px] rounded-lg overflow-hidden border border-border mt-2">
                                     <MapContainer center={mapCenter} zoom={13} style={{ width: "100%", height: "100%" }}>
                                         <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                                        <FlyToLocation target={pointSearchTarget} />
+
                                         {geofences.filter((g) => g.kind === "corridor").map((c) => {
                                             const latlngs = (c.routePath?.coordinates || []).map(([lng, lat]) => [lat, lng] as [number, number]);
                                             const selected = form.linkedCorridorIds.includes(c._id);
@@ -895,6 +920,9 @@ export default function GeoFence() {
                                             return <FlyToPath path={path} />;
                                         })()}
                                     </MapContainer>
+
+                                    <MapSearchBox onSelect={(lat, lng) => setPointSearchTarget([lat, lng])} />
+
                                 </div>
 
                                 {form.linkedCorridorIds.length > 0 && (
@@ -941,6 +969,8 @@ export default function GeoFence() {
                                 <div className="h-[320px] rounded-lg overflow-hidden border border-border relative">
                                     <MapContainer center={mapCenter} zoom={13} style={{ width: "100%", height: "100%" }}>
                                         <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                                        <FlyToLocation target={corridorSearchTarget} />
+
                                         <CorridorClickCapture
                                             onPick={(latlng) =>
                                                 setForm((f) => ({ ...f, routeClickedPoints: [...f.routeClickedPoints, latlng] }))
@@ -952,10 +982,52 @@ export default function GeoFence() {
                                                 pathOptions={{ color: "#7C3AED", weight: 5 }}
                                             />
                                         )}
-                                        {form.routeClickedPoints.map((p, i) => (
+                                        {/* {form.routeClickedPoints.map((p, i) => (
                                             <Marker key={i} position={p} icon={markerIcon(i === 0 ? "#059669" : i === form.routeClickedPoints.length - 1 ? "#E11D48" : "#7C3AED")} />
+                                        ))} */}
+
+                                        {form.routeClickedPoints.map((p, i) => (
+                                            <Marker
+                                                key={i}
+                                                position={p}
+                                                draggable
+                                                icon={markerIcon(i === 0 ? "#059669" : i === form.routeClickedPoints.length - 1 ? "#E11D48" : "#7C3AED")}
+                                                eventHandlers={{
+                                                    dragend: (e) => {
+                                                        const { lat, lng } = (e.target as L.Marker).getLatLng();
+                                                        setForm((f) => {
+                                                            const next = [...f.routeClickedPoints];
+                                                            next[i] = [lat, lng];
+                                                            return { ...f, routeClickedPoints: next };
+                                                        });
+                                                    },
+                                                }}
+                                            >
+                                                <Popup>
+                                                    <div className="text-xs space-y-1.5 min-w-[120px]">
+                                                        <div className="font-semibold text-foreground">
+                                                            {i === 0 ? "Start point" : i === form.routeClickedPoints.length - 1 ? "End point" : `Waypoint ${i}`}
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setForm((f) => ({
+                                                                    ...f,
+                                                                    routeClickedPoints: f.routeClickedPoints.filter((_, idx) => idx !== i),
+                                                                }))
+                                                            }
+                                                            className="text-danger hover:underline font-medium"
+                                                        >
+                                                            <i className="fas fa-trash text-[10px] mr-1"></i>
+                                                            Delete this point
+                                                        </button>
+                                                    </div>
+                                                </Popup>
+                                            </Marker>
                                         ))}
                                     </MapContainer>
+                                    <MapSearchBox onSelect={(lat, lng) => setCorridorSearchTarget([lat, lng])} />
+
                                     {routeLoading && (
                                         <div className="absolute top-2 right-2 bg-surface border border-border rounded-lg px-2 py-1 text-xs text-muted shadow">
                                             Finding road route...

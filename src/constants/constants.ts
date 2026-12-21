@@ -339,6 +339,12 @@ export const baseManagementMenu: MenuItem[] = [
                 icon: "fas fa-right-left"
             },
             {
+                name: "Unlisted Stops and Routes",
+                path: "/dashboard/geofence-candidate",
+                icon: "fas fa-location-dot"
+            },
+
+            {
                 name: "GeoFences",
                 path: "/dashboard/geofence",
                 icon: "fas fa-location-dot"

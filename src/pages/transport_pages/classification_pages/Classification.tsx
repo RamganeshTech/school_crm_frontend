@@ -278,7 +278,7 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
             <CardContent className="p-4 sm:p-5">
                 {/* top meta row */}
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span className="font-mono text-[11px] text-foreground/70">{question._id.slice(-8)}</span>
+                    {/* <span className="font-mono text-[11px] text-foreground/70">{question._id}</span> */}
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${severityStyle.pill}`}>
                         {severityStyle.label}
                     </span>
@@ -304,11 +304,11 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                 {/* routed roles */}
                 {question.routedRole && question.routedRole.length > 0 && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                        <span>Routed to:</span>
+                        <span className='font-semibold'>Routed to:</span>
                         {question.routedRole.map(r => (
                             <span
                                 key={r}
-                                className="rounded-full border border-border-soft bg-background px-2 py-0.5 text-[11px] font-medium text-foreground"
+                                className="rounded-full border border-border-soft bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground"
                             >
                                 {ROLE_LABELS[r]}
                             </span>

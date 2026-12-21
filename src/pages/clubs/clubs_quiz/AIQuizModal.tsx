@@ -15,12 +15,12 @@ interface Props {
     onClose: () => void;
     clubId: string;
     videoId: string;
-    academicYear:string
+    academicYear: string
 }
 
 const AIQuizModal: React.FC<Props> = ({ onClose, clubId, videoId, academicYear }) => {
     const createAIQuizMutation = useCreateAIClubQuiz();
-    const {schoolId} = useAuthData();
+    const { schoolId } = useAuthData();
 
     // ⚠️ Replace this with your actual video fetching logic so users can pick which PDF to analyze
     const { data: videoData } = useGetClubVideoById(videoId);
@@ -33,7 +33,7 @@ const AIQuizModal: React.FC<Props> = ({ onClose, clubId, videoId, academicYear }
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if(!selectedPdfId){
+        if (!selectedPdfId) {
             return toast.error("Please select a PDF.");
         }
 
@@ -64,12 +64,17 @@ const AIQuizModal: React.FC<Props> = ({ onClose, clubId, videoId, academicYear }
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-6">
 
                     {/* Header Banner */}
-                    <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex gap-4">
+                    {/* <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex gap-4">
                         <div className="mt-1">
                             <i className="fas fa-sparkles text-primary text-xl"></i>
+                        </div> */}
+
+                    <div className="relative overflow-hidden bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 rounded-xl p-4 flex gap-4 shadow-sm">
+                        <div className="mt-1 flex-shrink-0 w-9 h-9 rounded-lg bg-primary/15 flex items-center justify-center">
+                            <i className="fas fa-wand-magic-sparkles text-primary text-base"></i>
                         </div>
                         <div>
-                            <h3 className="text-sm font-bold text-primary mb-1">Gemini 2.0 Powered</h3>
+                            <h3 className="text-sm font-bold text-primary mb-1">AI Powered</h3>
                             <p className="text-xs text-muted leading-relaxed">
                                 Our AI will scan the PDF attached to the selected lesson and automatically generate a title, description, and multiple-choice questions.
                             </p>

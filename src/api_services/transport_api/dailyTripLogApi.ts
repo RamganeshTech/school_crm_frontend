@@ -17,6 +17,17 @@ import { Api } from "../../lib/api";
 //     updatedAt?: string;
 // }
 
+
+// 1. Reusable Upload Interface
+export interface IUpload {
+  type: "image";
+  key?: string;
+  url?: string;
+  originalName?: string;
+  uploadedAt: Date;
+}
+
+
 export interface IDailyTripLog {
     _id:string
     schoolId: string;
@@ -24,6 +35,8 @@ export interface IDailyTripLog {
     date: string;
     dailyLogNo: string
     enteredBy: string;
+    driverId: {_id: string, userName:string, phoneNo:string | null, profileImage: IUpload | null} | null;
+    
     openingOdometer: number;
     closingOdometer: number;
     kmRun: number;

@@ -9,6 +9,7 @@ const DownloadSection = lazy(() => import( './pages/download_app/DownloadSection
 import StudentModuleGuard from './shared/components/StudentModuleGuard';
 import AiFleetReport from './pages/transport_pages/aiFleetReport_pages/AiFleetReport';
 import MonthlyUsage from './pages/monthlyUsage_pages/MonthlyUsage';
+import GeofenceCandidatesPage from './pages/transport_pages/geoFenceCandidate_pages/GeofenceCandidates';
 // import DriverSubstitute from './pages/transport_pages/driver_substitute_pages/DriverSubstitute';
 // import GeoFence from './pages/transport_pages/geoFence_pages/GeoFence';
 // import AllBusLive from './pages/transport_pages/allBusLive_pages/AllBusLive';
@@ -21,7 +22,7 @@ import MonthlyUsage from './pages/monthlyUsage_pages/MonthlyUsage';
 const DriverSubstitute = lazy(() => import('./pages/transport_pages/driver_substitute_pages/DriverSubstitute'));
 const GeoFence = lazy(() => import('./pages/transport_pages/geoFence_pages/GeoFence'));
 const AllBusLive = lazy(() => import('./pages/transport_pages/allBusLive_pages/AllBusLive'));
-const TransportDetection = lazy(() => import('./pages/transport_pages/transportDetection_pages/TransportDetection'));
+const TransportThresholdDetection = lazy(() => import('./pages/transport_pages/transportDetection_pages/TransportThresholdDetection'));
 const FleetIntelligence = lazy(() => import('./pages/transport_pages/fleetInterlligence_pages/FleetIntelligence'));
 const TransportDetectionRule = lazy(() => import('./pages/transport_pages/transportDetectionRule_pages/TransportDetectionRule'));
 const Classification = lazy(() => import('./pages/transport_pages/classification_pages/Classification'));
@@ -442,8 +443,9 @@ function App() {
                   </Route>
                   <Route path="driver-substitution" element={<DriverSubstitute />} />
                   <Route path="geofence" element={<GeoFence />} />
+                  <Route path="geofence-candidate" element={<GeofenceCandidatesPage />} />
                   <Route path="all-bus-live" element={<AllBusLive />} />
-                  <Route path="detection-threshold-rules" element={<TransportDetection />} />
+                  <Route path="detection-threshold-rules" element={<TransportThresholdDetection />} />
                   <Route path="fleet-intelligence" element={<FleetIntelligence />} />
                   <Route path="detection-rules" element={<TransportDetectionRule />} />
                   <Route path="transport-classfication" element={<Classification />} />

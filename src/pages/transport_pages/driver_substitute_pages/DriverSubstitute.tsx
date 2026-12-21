@@ -164,7 +164,7 @@ function SubstitutionDrawer({
     };
 
     return (
-        <SideModal isOpen={open} onClose={onClose} title="Add substitute driver">
+        <SideModal isOpen={open} onClose={onClose} title="Substitute driver">
             <form onSubmit={handleSubmit} className="flex min-h-full flex-col gap-4">
                 <p className="-mt-2 text-xs text-muted">Covers a bus for a chosen date range</p>
 
@@ -288,7 +288,7 @@ export default function DriverSubstitute() {
                     </div>
 
                     <Button onClick={() => setDrawerOpen(true)} leftIcon="fas fa-circle-plus" variant="primary">
-                        <span className="hidden md:block">Add Substitution</span>
+                        <span className="hidden md:block">Make Substitution</span>
                         <span className="block md:hidden">Substitution</span>
                     </Button>
                 </header>

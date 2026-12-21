@@ -23,12 +23,19 @@ export interface IThresholds {
     escalateUnansweredHours: number;
     learningPeriodSchoolDays: number;
 
+    // Anomaly / data-quality signals
+    gpsGapFlagMin: number;
+    haltSpeedKmh: number;
+    minPingsForNoMovementFlag: number;
+
     // Route/geofence candidate detection
     minRecurrenceForRouteSuggestion: number;
     minUnmatchedCorridorKm: number;
     minUnmatchedPointDwellMin: number;
+    unmatchedPointMaxPathM: number;
     defaultCorridorWidthM: number;
     defaultPointRadiusM: number;
+    candidateMergeRadiusM: number;
 
     // Auto start/stop (geofence-based)
     minVehicleSpeedKmh: number;

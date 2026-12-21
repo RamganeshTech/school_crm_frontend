@@ -20,8 +20,15 @@ type ThresholdField = { key: keyof IThresholds; label: string; unit: string; gro
 const THRESHOLD_FIELDS: ThresholdField[] = [
     { key: "pingIntervalMovingSec", label: "Ping interval while moving", unit: "sec", group: "Pings & movement", description: "How often the app sends a GPS location while the bus is moving." },
     { key: "pingIntervalStationarySec", label: "Ping interval when stationary", unit: "sec", group: "Pings & movement", description: "How often the app sends a GPS location while the bus is standing still." },
+    // { key: "haltRadiusM", label: "Halt radius", unit: "m", group: "Pings & movement", description: "How far the bus can drift and still count as 'not moved' for halt detection." },
+    // { key: "haltMinDurationMin", label: "Halt minimum duration", unit: "min", group: "Pings & movement", description: "Minimum time the bus must stay still before it's treated as a halt." },
+
+    // { key: "routeStopGeofenceRadiusM", label: "Route stop geofence radius", unit: "m", group: "Route & geofencing", description: "How close the bus must be to a route stop to count as having reached it." },
+
     { key: "haltRadiusM", label: "Halt radius", unit: "m", group: "Pings & movement", description: "How far the bus can drift and still count as 'not moved' for halt detection." },
     { key: "haltMinDurationMin", label: "Halt minimum duration", unit: "min", group: "Pings & movement", description: "Minimum time the bus must stay still before it's treated as a halt." },
+    { key: "gpsGapFlagMin", label: "GPS gap flag threshold", unit: "min", group: "Pings & movement", description: "If no location update comes in for longer than this during a trip, it's flagged as a possible tracking gap." },
+    { key: "haltSpeedKmh", label: "Halt speed cutoff", unit: "km/h", group: "Pings & movement", description: "Speed at or below which the bus is treated as stopped, rather than just moving slowly." },
 
     { key: "routeStopGeofenceRadiusM", label: "Route stop geofence radius", unit: "m", group: "Route & geofencing", description: "How close the bus must be to a route stop to count as having reached it." },
     { key: "routeCorridorWidthM", label: "Route corridor width", unit: "m", group: "Route & geofencing", description: "How far the bus can be from the planned route line and still count as on-route." },
@@ -35,15 +42,26 @@ const THRESHOLD_FIELDS: ThresholdField[] = [
     { key: "fuelEfficiencyDeviationPct", label: "Fuel efficiency deviation flag", unit: "%", group: "Efficiency & data quality", description: "Flags a bus if its km/L drops this much below its own baseline average." },
     { key: "odometerGpsGapPct", label: "Odometer vs GPS gap flag", unit: "%", group: "Efficiency & data quality", description: "Flags a trip if the odometer reading and GPS distance disagree by more than this percentage." },
 
+    { key: "minPingsForNoMovementFlag", label: "Min pings before 'no movement' flag", unit: "pings", group: "Efficiency & data quality", description: "A trip is only flagged as 'logged but never actually moved' once at least this many location updates came in with no real distance covered — avoids flagging very short trips by mistake." },
+
+
     { key: "maxTripHours", label: "Max trip length before auto-pause", unit: "h", group: "Trip & escalation", description: "A trip open longer than this is automatically paused and flagged — likely forgotten." },
     { key: "escalateUnansweredHours", label: "Escalate unanswered question after", unit: "h", group: "Trip & escalation", description: "An unanswered clarification question is escalated to the Correspondent after this long." },
     { key: "learningPeriodSchoolDays", label: "Learning period per route", unit: "school days", group: "Trip & escalation", description: "Number of school days of data collected before the system starts learning route-specific speed and stop patterns, instead of using these global defaults." },
 
-    { key: "minRecurrenceForRouteSuggestion", label: "Min recurrence before AI suggestion", unit: "occurrences", group: "Candidate detection", description: "A recurring off-route pattern must repeat this many times before the AI suggests it as a new route or stop." },
-    { key: "minUnmatchedCorridorKm", label: "Min unmatched segment length", unit: "km", group: "Candidate detection", description: "Ignores short off-route stretches below this length — treated as GPS noise, not a real detour." },
-    { key: "minUnmatchedPointDwellMin", label: "Min dwell time for a stop candidate", unit: "min", group: "Candidate detection", description: "A bus must stay stopped off-geofence for at least this long before it's considered a possible new stop." },
+    // { key: "minRecurrenceForRouteSuggestion", label: "Min recurrence before AI suggestion", unit: "occurrences", group: "Candidate detection", description: "A recurring off-route pattern must repeat this many times before the AI suggests it as a new route or stop." },
+    { key: "minRecurrenceForRouteSuggestion", label: "Min recurrence before AI suggestion", unit: "occurrences", group: "Candidate detection", description: "If the same unknown stop or route shows up this many times, the system asks an admin whether to add it." },
+    { key: "minUnmatchedCorridorKm", label: "Min unmatched segment length", unit: "km", group: "Candidate detection", description: "If a bus travels off its usual route for at least this distance, it's treated as a possible new route worth adding. Shorter stretches are ignored as minor GPS wobble." },
+    { key: "minUnmatchedPointDwellMin", label: "Min dwell time for a stop candidate", unit: "min", group: "Candidate detection", description: "If a bus stops somewhere outside any known place for at least this long, it's treated as a possible new stop worth adding." },
+    { key: "unmatchedPointMaxPathM", label: "Max movement for a stop candidate", unit: "m", group: "Candidate detection", description: "If the bus moves more than this total meter distance during an unexplained stretch, it's treated as a possible new route rather than a possible new stop." },
+
+    // { key: "defaultCorridorWidthM", label: "Default corridor candidate width", unit: "m", group: "Candidate detection", description: "Starting corridor width given to a newly suggested route, before anyone adjusts it." },
+    // { key: "defaultPointRadiusM", label: "Default point candidate radius", unit: "m", group: "Candidate detection", description: "Starting radius given to a newly suggested stop/place, before anyone adjusts it." },
+
     { key: "defaultCorridorWidthM", label: "Default corridor candidate width", unit: "m", group: "Candidate detection", description: "Starting corridor width given to a newly suggested route, before anyone adjusts it." },
     { key: "defaultPointRadiusM", label: "Default point candidate radius", unit: "m", group: "Candidate detection", description: "Starting radius given to a newly suggested stop/place, before anyone adjusts it." },
+    { key: "candidateMergeRadiusM", label: "New place/route match distance", unit: "m", group: "Candidate detection", description: "If a newly spotted stop or route is within this distance of one already being considered, they're treated as the same one instead of creating a duplicate suggestion." },
+
 
     // --- auto start/stop (geofence-based) ---
     { key: "minVehicleSpeedKmh", label: "Minimum speed to auto-start trip", unit: "km/h", group: "Auto start/stop", description: "The driver must be moving at least this fast after leaving school/depot/workshop for the trip to auto-start. Keeps walking or a bike ride (e.g. going for lunch) from accidentally starting a trip." },
@@ -71,7 +89,7 @@ const GROUP_ICONS: Record<string, string> = {
 const GROUP_ORDER = ["Pings & movement", "Route & geofencing", "Breaks & auto-close",
     "Efficiency & data quality", "Trip & escalation", "Candidate detection", "Auto start/stop"];
 
-export default function TransportDetection() {
+export default function TransportThresholdDetection() {
     const { data: config, isLoading, isError, error } = useGetDetectionConfig();
     const updateMutation = useUpdateDetectionConfig();
     const resetMutation = useResetDetectionConfig();
