@@ -7,7 +7,7 @@ import { Input } from "../../../shared/ui/Input";
 import FleetKpis from "./FleetKpis";
 import KmDiscrepancyChart from "./KmDiscrepancyChart";
 import { useAuthData } from "../../../hooks/useAuthData";
-import FleetIntelligenceWatchlist from "./FleetIntelligenceWatchlist";
+// import FleetIntelligenceWatchlist from "./FleetIntelligenceWatchlist";
 import FuelEfficiencyChart from "./FuelEfficiencyChart";
 import BusTravelRankingChart from "./BusTravelRankingChart";
 import DriverBusTripLogsWatchlist from "./DriverBusTripLogsWatchlist";
