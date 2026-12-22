@@ -255,6 +255,65 @@ export const useGetFleetWatchlistV1 = (params: IFleetIntelligenceParams, enabled
 
 
 
+export interface ITripLogEntry {
+    tripId: string;
+    dailyLogNo: string | null;
+    date: string | null;
+    tripStartedAt: string | null;
+    tripEndedAt: string | null;
+    tripStatus: string;
+    trackedKm: number;
+    kmRun: number | null;
+    openingOdometer: number | null;
+    closingOdometer: number | null;
+}
+
+export interface IDriverBusTripLogsV1Entry {
+    busId: string;
+    busNumber: string | null;
+    registrationNo: string | null;
+    driverId: string;
+    driverName: string;
+    tripsCount: number;            // how many trips THIS driver drove on THIS bus in range
+    trips: ITripLogEntry[];        // every trip for the row, with its dailyLogNo + _id
+}
+
+interface DriverBusTripLogsV1Response extends BaseResponse<IDriverBusTripLogsV1Entry[]> {
+    rangeType: DateRangeType;
+    startDate: string;
+    endDate: string;
+    totalTrips: number;
+    totalRows: number;
+}
+
+// Route is mounted under the same fleetIntelligenceRoutes router as the watchlist
+// endpoint, at "/v1/trip-logs/watchlist" — adjust the path below if you rename it
+// to something less confusable with the actual fuel/risk watchlist.
+export const useGetDriverBusTripLogsV1 = (params: IFleetIntelligenceParams, enabled: boolean = true) => {
+    const { currentRole } = useAuthData();
+
+    return useQuery({
+        queryKey: ["driver-bus-trip-logs-v1", params],
+        queryFn: async () => {
+            try {
+                checkPermission(currentRole, ["correspondent", "administrator", "principal", "viceprincipal"]);
+
+                const { data } = await Api.get<DriverBusTripLogsV1Response>(
+                    "/api/transport/fleet-intelligence/v1/trip-logs/watchlist",
+                    { params }
+                );
+
+                if (!data.ok) throw new Error(data.message || "Failed to fetch driver-bus trip logs");
+                return data;
+            } catch (error: any) {
+                const errorMessage = error.response?.data?.message || error.message || "An error occurred";
+                throw new Error(errorMessage);
+            }
+        },
+        enabled: enabled && !!params.schoolId,
+    });
+};
+
 export interface IFuelEfficiencyEntry {
     busId: string;
     busNumber: string | null;

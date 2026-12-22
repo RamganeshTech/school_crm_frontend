@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../../../features/store/store';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useSearchParams } from 'react-router-dom';
 
 // UI Components
 import { Button } from '../../../shared/ui/Button';
@@ -27,6 +27,11 @@ export default function DailyTripLogMain() {
     const { schoolId } = useSelector((state: RootState) => state.auth);
     // const navigate = useNavigate();
     const location = useLocation();
+    const [searchParams, setSearchParams] = useSearchParams();
+    // Remembers which `trip` id we've already auto-opened, so closing the modal
+    // manually doesn't just pop it right back open on the next render.
+    const autoOpenedTripRef = useRef<string | null>(null);
+
 
     // --- Local Filter State ---
     const [filters, setFilters] = useState({
@@ -87,6 +92,27 @@ export default function DailyTripLogMain() {
     // --- Data Processing ---
     // Flatten the infinite pages array into a single list of logs
     const tripLogs = data?.pages?.flatMap((page: any) => page?.data || []) || [];
+
+
+    useEffect(() => {
+        const tripParam = searchParams.get("trip");
+        if (!tripParam) return;
+        if (autoOpenedTripRef.current === tripParam) return; // already handled, user may have closed it
+
+        const match = tripLogs.find((log: any) => log._id === tripParam);
+        if (match) {
+            openViewForm(match);
+            autoOpenedTripRef.current = tripParam;
+        } else if (!isLoading && !isFetchingNextPage && hasNextPage) {
+            // not in what's loaded yet under the current filters — keep paging until found
+            fetchNextPage();
+        } else if (!isLoading && !hasNextPage) {
+            // exhausted every page under the current filters and still no match —
+            // open with just the id so the modal can fetch the rest itself via logId
+            openViewForm({ _id: tripParam });
+            autoOpenedTripRef.current = tripParam;
+        }
+    }, [searchParams, tripLogs, isLoading, isFetchingNextPage, hasNextPage]);
 
     // --- Handlers ---
     const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -534,12 +560,26 @@ export default function DailyTripLogMain() {
             </div>
 
 
-            <DailyTripLogModal
+            {/* <DailyTripLogModal
                 isOpen={isFormOpen}
                 onClose={() => setIsFormOpen(false)}
                 logData={selectedLog}
                 logId={selectedLog?._id}
                 tripLogs={tripLogs} // <-- ADD THIS LINE
+            /> */}
+
+                        <DailyTripLogModal
+                isOpen={isFormOpen}
+                onClose={() => {
+                    setIsFormOpen(false);
+                    if (searchParams.get("trip")) {
+                        searchParams.delete("trip");
+                        setSearchParams(searchParams, { replace: true });
+                    }
+                }}
+                logData={selectedLog}
+                logId={selectedLog?._id}
+                tripLogs={tripLogs}
             />
 
         </div>

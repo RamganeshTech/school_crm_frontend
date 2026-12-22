@@ -21,6 +21,7 @@ import LiveBusTrackingMap from '../busTracker_pages/LiveBusTrackingMap';
 import TripRouteHistoryMap from '../busTracker_pages/TripRouteHistoryMap';
 import { useRoleCheck } from '../../../hooks/useRoleCheck';
 import TripRouteHistoryPlayerMap from '../busTracker_pages/TripRouteHistoryPlayerMap';
+import { useNavigate } from 'react-router-dom';
 
 interface DailyTripLogModalProps {
     isOpen: boolean;
@@ -32,6 +33,7 @@ interface DailyTripLogModalProps {
 }
 
 export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tripLogs }: DailyTripLogModalProps) {
+    const navigate = useNavigate()
     const { schoolId } = useSelector((state: RootState) => state.auth);
 
 
@@ -239,7 +241,20 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                     <i className="fas fa-route text-muted"></i> Trip Information
                                 </h4>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                                {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5"> */}
+                                <div className={`grid grid-cols-1 gap-x-6 gap-y-5 ${isEditMode ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+
+                                    {/* Daily Log No — system-generated, never editable */}
+                                    <InfoField label="Daily Log No" isEdit={false}>
+                                        <div className="flex items-center gap-2.5">
+                                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                <i className="fas fa-hashtag text-primary text-xs"></i>
+                                            </div>
+                                            <p className="font-medium text-foreground leading-tight">
+                                                {actualLogData?.dailyLogNo || logData?.dailyLogNo || '—'}
+                                            </p>
+                                        </div>
+                                    </InfoField>
 
                                     {/* Bus ID */}
                                     <InfoField label="Assigned Bus" isEdit={isEditMode}>
@@ -250,19 +265,43 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                                 onChange={(opt) => handleSelectChange('busId', String(opt.value))}
                                                 placeholder="Search & Select Bus..."
                                             />
+                                            //     ) : (
+                                            //         <div className="flex items-center gap-2.5">
+                                            //             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                            //                 <i className="fas fa-bus text-primary text-xs"></i>
+                                            //             </div>
+                                            //             <p className="font-medium text-foreground leading-tight">
+                                            //                 {logData?.busId?.registrationNo || busOptions.find((opt: any) => opt.value === formData.busId)?.label || 'Unknown Bus'}
+                                            //             </p>
+                                            //         </div>
+                                            //     )}
+                                            // </InfoField>
+
                                         ) : (
                                             <div className="flex items-center gap-2.5">
-                                                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                                    <i className="fas fa-bus text-primary text-xs"></i>
+                                                <div className="flex items-center gap-2.5">
+                                                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                        <i className="fas fa-bus text-primary text-xs"></i>
+                                                    </div>
+                                                    <p className="font-medium text-foreground leading-tight">
+                                                        {logData?.busId?.registrationNo || busOptions.find((opt: any) => opt.value === formData.busId)?.label || 'Unknown Bus'}
+                                                    </p>
                                                 </div>
-                                                <p className="font-medium text-foreground leading-tight">
-                                                    {logData?.busId?.registrationNo || busOptions.find((opt: any) => opt.value === formData.busId)?.label || 'Unknown Bus'}
-                                                </p>
+                                                {logData?.busId?._id && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate(`../bus/single/${logData.busId._id}`)}
+                                                        title="View bus profile"
+                                                        className="w-7 h-7 cursor-pointer shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary/20 transition-colors"
+                                                    >
+                                                        <i className="fas fa-arrow-up-right-from-square text-[10px]"></i>
+                                                    </button>
+                                                )}
                                             </div>
                                         )}
                                     </InfoField>
 
-                                    {!isEditMode && actualLogData?.driverId && (
+                                    {/* {!isEditMode && actualLogData?.driverId && (
                                         <InfoField label="Driver" isEdit={false}>
                                             <div className="flex items-center gap-3">
                                                 {actualLogData.driverId?.profileImage?.url ? (
@@ -288,6 +327,49 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                                         {actualLogData.driverId?.phoneNo || 'N/A'}
                                                     </p>
                                                 </div>
+                                            </div>
+                                        </InfoField>
+                                    )} */}
+
+
+                                    {!isEditMode && actualLogData?.driverId && (
+                                        <InfoField label="Driver" isEdit={false}>
+                                            <div className="flex items-center gap-2.5">
+                                                <div className="flex items-center gap-3">
+                                                    {actualLogData.driverId?.profileImage?.url ? (
+                                                        <img
+                                                            src={actualLogData.driverId.profileImage.url}
+                                                            alt={actualLogData.driverId?.userName || 'Driver'}
+                                                            onClick={() => setShowDriverImagePopup(true)}
+                                                            className="w-12 h-12 rounded-full object-cover shrink-0 border border-border cursor-pointer hover:opacity-90 transition-opacity"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                            <span className="text-primary text-base font-semibold">
+                                                                {actualLogData.driverId?.userName?.charAt(0)?.toUpperCase() || '?'}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    <div>
+                                                        <p className="font-medium text-foreground leading-tight">
+                                                            {actualLogData.driverId?.userName}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                                                            <i className="fas fa-phone text-[10px]"></i>
+                                                            {actualLogData.driverId?.phoneNo || 'N/A'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                {actualLogData.driverId?._id && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate(`../driver/single/${actualLogData.driverId._id}`)}
+                                                        title="View driver profile"
+                                                        className="w-7 h-7 cursor-pointer shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary/20 transition-colors"
+                                                    >
+                                                        <i className="fas fa-arrow-up-right-from-square text-[10px]"></i>
+                                                    </button>
+                                                )}
                                             </div>
                                         </InfoField>
                                     )}
@@ -319,6 +401,26 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                             </div>
                                         )}
                                     </InfoField>
+
+                                    {/* Trip Start → End time (view mode only — these are GPS/system-logged, not editable fields) */}
+                                    {!isEditMode && (
+                                        <InfoField label="Trip Started → Ended" isEdit={false}>
+                                            <div className="flex items-center gap-2.5">
+                                                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                    <i className="fas fa-stopwatch text-primary text-xs"></i>
+                                                </div>
+                                                <p className="font-medium text-foreground leading-tight">
+                                                    {actualLogData?.tripStartedAt
+                                                        ? new Date(actualLogData.tripStartedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+                                                        : '—'}
+                                                    <span className="text-muted mx-1">→</span>
+                                                    {actualLogData?.tripEndedAt
+                                                        ? new Date(actualLogData.tripEndedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+                                                        : <span className="text-warning italic text-xs">Ongoing</span>}
+                                                </p>
+                                            </div>
+                                        </InfoField>
+                                    )}
 
                                     {/* Opening Odometer */}
                                     {isEditMode ? (
@@ -392,8 +494,11 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
 
 
                                     {/* Odometer vs GPS comparison (View Mode Only, full width) */}
+                                    {/* {!isEditMode && (
+                                        <div className="sm:col-span-2 grid grid-cols-3 divide-x divide-border border border-border/60 rounded-xl overflow-hidden bg-background"> */}
+
                                     {!isEditMode && (
-                                        <div className="sm:col-span-2 grid grid-cols-3 divide-x divide-border border border-border/60 rounded-xl overflow-hidden bg-background">
+                                        <div className="sm:col-span-3 grid grid-cols-3 divide-x divide-border border border-border/60 rounded-xl overflow-hidden bg-background">
                                             <div className="p-3.5 flex flex-col items-center text-center gap-1">
                                                 <i className="fas fa-gauge-high text-success text-base"></i>
                                                 <label className="text-[10px] font-semibold text-muted uppercase tracking-wide">Odometer (Manual)</label>

@@ -10,6 +10,7 @@ import { useAuthData } from "../../../hooks/useAuthData";
 import FleetIntelligenceWatchlist from "./FleetIntelligenceWatchlist";
 import FuelEfficiencyChart from "./FuelEfficiencyChart";
 import BusTravelRankingChart from "./BusTravelRankingChart";
+import DriverBusTripLogsWatchlist from "./DriverBusTripLogsWatchlist";
 
 const RANGE_OPTIONS: { value: DateRangeType; label: string }[] = [
     { value: "today", label: "Today" },
@@ -109,7 +110,8 @@ export default function FleetIntelligence() {
                 <BusTravelRankingChart params={params} enabled={!isCustomIncomplete} />
 
 
-                <FleetIntelligenceWatchlist params={params} enabled={!isCustomIncomplete} />
+                <DriverBusTripLogsWatchlist params={params} enabled={!isCustomIncomplete} />
+                {/* <FleetIntelligenceWatchlist params={params} enabled={!isCustomIncomplete} /> */}
             </div>
 
         </div>
