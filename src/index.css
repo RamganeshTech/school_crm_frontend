@@ -162,6 +162,22 @@ html {
   z-index: 0;
 }
 
+
+gmp-place-autocomplete {
+  width: 100%;
+}
+gmp-place-autocomplete::part(input) {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+gmp-place-autocomplete::part(prediction-list) {
+  background-color: #ffffff;
+}
+gmp-place-autocomplete::part(prediction-item) {
+  background-color: #ffffff;
+  color: #0f172a;
+} 
+
 /* ADD THIS BLOCK */
 
 @font-face {

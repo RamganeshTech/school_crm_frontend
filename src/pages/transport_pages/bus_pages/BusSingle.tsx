@@ -19,6 +19,7 @@ import {
 import { useGetDriverDropDown } from '../../../api_services/transport_api/driverApi';
 import { operationalOptions } from './BusCreateModel';
 import BusAnalyticsMain from '../dashboard/busAnalytics_pages/BusAnalyticsMain';
+import AssignStudentsToBus from './AssignStudentsToBus';
 
 // Fixed set — every bus must have exactly these 5 statutory documents
 const ALLOWED_BUS_DOCUMENT_NAMES = [
@@ -227,22 +228,26 @@ export default function BusSingle() {
                     </div>
                 </div>
 
-                {canEdit && (
-                    <div className="flex gap-2">
-                        {isEditMode ? (
-                            <>
-                                <Button variant="outline" onClick={handleCancel}>Cancel</Button>
-                                <Button variant="primary" onClick={handleSave} isLoading={updateBusMutation.isPending} leftIcon="fas fa-save">
-                                    Save Changes
+                <div className="flex gap-2">
+                    <AssignStudentsToBus busId={id!} busLabel={busData.registrationNo} />
+
+                    {canEdit && (
+                        <div className="flex gap-2">
+                            {isEditMode ? (
+                                <>
+                                    <Button variant="outline" onClick={handleCancel}>Cancel</Button>
+                                    <Button variant="primary" onClick={handleSave} isLoading={updateBusMutation.isPending} leftIcon="fas fa-save">
+                                        Save Changes
+                                    </Button>
+                                </>
+                            ) : (
+                                <Button variant="primary" onClick={() => setIsEditMode(true)} leftIcon="fas fa-edit">
+                                    Edit Details
                                 </Button>
-                            </>
-                        ) : (
-                            <Button variant="primary" onClick={() => setIsEditMode(true)} leftIcon="fas fa-edit">
-                                Edit Details
-                            </Button>
-                        )}
-                    </div>
-                )}
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Core Vehicle Details Card */}
@@ -454,7 +459,7 @@ export default function BusSingle() {
             </div>
 
 
-            <BusAnalyticsMain busId={id!} />  
+            <BusAnalyticsMain busId={id!} />
         </div>
     );
 }

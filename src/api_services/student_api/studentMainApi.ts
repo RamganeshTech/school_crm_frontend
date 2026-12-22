@@ -420,6 +420,50 @@ export const useAssignBus = () => {
   });
 };
 
+// ==========================================
+// BULK ASSIGN BUS TO STUDENTS
+// ==========================================
+interface BulkAssignBusParams {
+  studentIds: string[];
+  busId: string;
+}
+
+interface BulkAssignBusResult {
+  matched: number;
+  modified: number;
+}
+
+export const useBulkAssignBusToStudents = () => {
+  const queryClient = useQueryClient();
+  const { currentRole } = useAuthData();
+
+  return useMutation({
+    mutationFn: async ({ studentIds, busId }: BulkAssignBusParams) => {
+      checkPermission(currentRole, ["correspondent", "administrator",  "accountant"]);
+
+      try {
+        const { data } = await Api.patch<ApiResponse>(`/api/student/v1/assign-bus/bulk`, {
+          studentIds,
+          busId,
+        });
+
+        if (data.ok) {
+          return data.data as BulkAssignBusResult;
+        } else {
+          throw new Error(data.message || "Failed to assign bus to students");
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || "An unexpected error occurred";
+        throw new Error(errorMessage);
+      }
+    },
+    onSuccess: () => {
+      // Invalidate the paginated student list so counts/busId columns refresh
+      queryClient.invalidateQueries({ queryKey: ["students", "list"] });
+    },
+  });
+};
+
 
 // ==========================================
 // EXPORT STUDENTS (Student Master List)

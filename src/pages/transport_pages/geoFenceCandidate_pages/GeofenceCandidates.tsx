@@ -285,6 +285,7 @@ import { SearchSelect } from "../../../shared/ui/SearchSelect";
 import { endIcon, startIcon } from "../busTracker_pages/TripRouteHistoryPlayerMap";
 import { Button } from "../../../shared/ui/Button";
 import { useAuthData } from "../../../hooks/useAuthData";
+import { toast } from "../../../shared/ui/ToastContext";
 // import { checkPermission } from "../../../utils/utils";
 
 const STATUS_OPTIONS: { value: GeofenceCandidateStatus | "all"; label: string }[] = [
@@ -458,12 +459,26 @@ export default function GeofenceCandidatesPage() {
         setShowAddModal(true);
     };
 
-    const handleApprove = () => {
+    // const handleApprove = () => {
+    //     if (!selected || !approveType) return;
+    //     addGeofence.mutate(
+    //         { id: selected._id, type: approveType as GeofenceType, name: approveName || undefined },
+    //         { onSuccess: () => { setShowAddModal(false); setSelectedId(null); } }
+    //     );
+    // };
+
+    const handleApprove = async () => {
         if (!selected || !approveType) return;
-        addGeofence.mutate(
-            { id: selected._id, type: approveType as GeofenceType, name: approveName || undefined },
-            { onSuccess: () => { setShowAddModal(false); setSelectedId(null); } }
-        );
+        try {
+            await addGeofence.mutateAsync(
+                { id: selected._id, type: approveType as GeofenceType, name: approveName || undefined }
+            );
+            toast.success("Geofence approved!");
+            setShowAddModal(false);
+            setSelectedId(null);
+        } catch (error: any) {
+            toast.error(error.message || "Failed to approve geofence");
+        }
     };
 
     const pointCount = candidates.filter((c) => c.kind === "point").length;
@@ -698,8 +713,8 @@ export default function GeofenceCandidatesPage() {
                                     key={c._id}
                                     onClick={() => setSelectedId(c._id)}
                                     className={`group w-full cursor-pointer text-left rounded-xl border p-3 flex items-start gap-3 shadow-sm transition-all duration-150 ${sel
-                                            ? `${STATUS_CARD_BORDER[c.status]} bg-background shadow-md ring-1 ring-inset ${STATUS_CARD_BORDER[c.status]}`
-                                            : `${STATUS_CARD_BORDER[c.status]} hover:shadow-md`
+                                        ? `${STATUS_CARD_BORDER[c.status]} bg-background shadow-md ring-1 ring-inset ${STATUS_CARD_BORDER[c.status]}`
+                                        : `${STATUS_CARD_BORDER[c.status]} hover:shadow-md`
                                         }`}
                                 >
                                     <div className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${STATUS_ICON_BG[c.status]}`}>
