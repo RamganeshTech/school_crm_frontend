@@ -1,166 +1,24 @@
-// import { useState } from 'react';
-// import { useAuthData } from '../../hooks/useAuthData';
-// import { useGetAllSchools } from '../../api_services/schoolConfig_api/schoolapi';
-// import { useGetLiveEc2CostShare, useGetLiveMongoCostShare, useGetMonthlyUsage, useGetS3AndAiCost } from '../../api_services/monthlyUsage_api/monthlyUsageApi';
-// import { SearchSelect } from '../../shared/ui/SearchSelect';
-
-// const getCurrentMonth = () => new Date().toISOString().slice(0, 7); // "2026-12"
-
-// const MonthlyUsage = () => {
-//     const { schoolId: defaultSchoolId } = useAuthData();
-
-//     const [selectedSchoolId, setSelectedSchoolId] = useState<string>(defaultSchoolId || '');
-//     const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonth());
-
-//     const { data: schools } = useGetAllSchools();
-//     // const { data: usage, isLoading: usageLoading } = useGetMonthlyUsage(selectedSchoolId, selectedMonth);
-//     // const { data: s3AiCost, isLoading: costLoading } = useGetS3AndAiCost(selectedSchoolId, selectedMonth);
-//     // const { data: ec2Cost, isLoading: ec2Loading } = useGetLiveEc2CostShare(selectedSchoolId);
-
-
-//     const isCurrentMonth = selectedMonth === getCurrentMonth();
-
-//     const { data: usage, isLoading: usageLoading } = useGetMonthlyUsage(!isCurrentMonth ? selectedSchoolId : undefined, selectedMonth);
-//     const { data: liveMongo, isLoading: mongoLoading } = useGetLiveMongoCostShare(isCurrentMonth ? selectedSchoolId : undefined);
-//     const { data: liveEc2, isLoading: ec2Loading } = useGetLiveEc2CostShare(isCurrentMonth ? selectedSchoolId : undefined);
-//     const { data: liveS3Ai, isLoading: s3AiLoading } = useGetS3AndAiCost(isCurrentMonth ? selectedSchoolId : undefined, selectedMonth);
-
-//     const mongoData = isCurrentMonth ? liveMongo : usage?.database;
-//     const ec2Data = isCurrentMonth ? liveEc2 : usage?.compute;
-//     return (
-//         <div className="w-full max-w-full h-full max-full overflow-y-auto mx-auto p-2 space-y-6">
-
-//             <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-//                 <div>
-//                     <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
-//                         <i className="fas fa-chart-line text-primary"></i>
-//                         Monthly Usage & Cost
-//                     </h1>
-//                     <p className="text-sm text-muted mt-1">View infrastructure usage and cost breakdown per school.</p>
-//                 </div>
-
-//                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-//                     <SearchSelect
-//                         options={schools?.map((school) => ({ label: school.name, value: school._id })) ?? []}
-//                         value={selectedSchoolId}
-//                         onChange={(opt: any) => setSelectedSchoolId(opt?.value)}
-//                         placeholder="Select school..."
-//                     />
-
-//                     <input
-//                         type="month"
-//                         value={selectedMonth}
-//                         onChange={(e) => setSelectedMonth(e.target.value)}
-//                         className="w-full sm:w-44 px-3 py-2 rounded-md border border-border bg-surface text-foreground text-sm focus:outline-none focus:border-primary"
-//                     />
-//                 </div>
-//             </header>
-
-//             {/* Row 1: Storage (S3) + AI (Gemini) */}
-//             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//                 <div className="bg-surface border border-border rounded-lg p-4">
-//                     <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-//                         <i className="fas fa-database text-primary"></i>
-//                         Storage (S3)
-//                     </h2>
-//                     {usageLoading || s3AiLoading ? (
-//                         <p className="text-sm text-muted">Loading...</p>
-//                     ) : (
-//                         <div className="space-y-1 text-sm text-foreground">
-//                             <p>Uploads: <span className="font-medium">{usage?.storage.uploads ?? 0}</span></p>
-//                             <p>Downloads: <span className="font-medium">{usage?.storage.downloads ?? 0}</span></p>
-//                             <p>Storage Used: <span className="font-medium">{((usage?.storage.storageBytes ?? 0) / 1e9).toFixed(2)} GB</span></p>
-//                             <p className="pt-2 text-base font-bold text-primary">
-//                                 ₹{(s3AiCost?.s3CostINR ?? 0).toFixed(2)}
-//                             </p>
-//                         </div>
-//                     )}
-//                 </div>
-
-//                 <div className="bg-surface border border-border rounded-lg p-4">
-//                     <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-//                         <i className="fas fa-robot text-primary"></i>
-//                         AI (Gemini)
-//                     </h2>
-//                     {usageLoading || costLoading ? (
-//                         <p className="text-sm text-muted">Loading...</p>
-//                     ) : (
-//                         <div className="space-y-1 text-sm text-foreground">
-//                             <p>Calls: <span className="font-medium">{usage?.ai.calls ?? 0}</span></p>
-//                             <p>Prompt Tokens: <span className="font-medium">{usage?.ai.promptTokens ?? 0}</span></p>
-//                             <p>Completion Tokens: <span className="font-medium">{usage?.ai.completionTokens ?? 0}</span></p>
-//                             <p className="pt-2 text-base font-bold text-primary">
-//                                 ₹{(s3AiCost?.aiCostINR ?? 0).toFixed(2)}
-//                             </p>
-//                         </div>
-//                     )}
-//                 </div>
-//             </div>
-
-//             {/* Row 2: MongoDB + EC2 */}
-//             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//                 <div className="bg-surface border border-border rounded-lg p-4">
-//                     <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-//                         <i className="fas fa-leaf text-primary"></i>
-//                         MongoDB
-//                         {mongoData?.isFreeTier && (
-//                             <span className="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-primary-soft text-primary">
-//                                 Free Tier
-//                             </span>
-//                         )}
-//                     </h2>
-//                     {mongoLoading || usageLoading ? (
-//                         <p className="text-sm text-muted">Loading...</p>
-//                     ) : (
-//                         <div className="space-y-1 text-sm text-foreground">
-//                             <p>Students: <span className="font-medium">{mongoData?.schoolStudents ?? mongoData?.studentCount ?? 0}</span></p>
-//                             <p>Student Records: <span className="font-medium">{mongoData?.studentRecordCount ?? 0}</span></p>
-//                             <p className="pt-2 text-base font-bold text-primary">
-//                                 ₹{(mongoData?.costShare ?? 0).toFixed(2)}
-//                             </p>
-//                         </div>
-//                     )}
-//                 </div>
-
-//                 <div className="bg-surface border border-border rounded-lg p-4">
-//                     <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-//                         <i className="fas fa-server text-primary"></i>
-//                         EC2
-//                     </h2>
-//                     {ec2Loading ? (
-//                         <p className="text-sm text-muted">Loading...</p>
-//                     ) : (
-//                         <div className="space-y-1 text-sm text-foreground">
-//                             <p>Per Hour: <span className="font-medium">₹{(ec2Cost?.costPerHourINR ?? 0).toFixed(2)}</span></p>
-//                             <p>Projected total ec2 (this month): <span className="font-medium">₹{(ec2Cost?.totalEc2Bill ?? 0).toFixed(2)}</span></p>
-//                             <p className="pt-2 text-base font-bold text-primary">
-//                                 cost share for this school ₹{(ec2Cost?.costShare ?? 0).toFixed(2)}
-//                             </p>
-//                         </div>
-//                     )}
-//                 </div>
-//             </div>
-
-//         </div>
-//     );
-// };
-
-// export default MonthlyUsage;
 
 
 
 import { useState } from 'react';
-import { useAuthData } from '../../hooks/useAuthData';
+// import { useAuthData } from '../../hooks/useAuthData';
 import { useGetAllSchools } from '../../api_services/schoolConfig_api/schoolapi';
 import { useGetLiveEc2CostShare, useGetLiveMongoCostShare, useGetMonthlyUsage, useGetS3AndAiCost } from '../../api_services/monthlyUsage_api/monthlyUsageApi';
 import { SearchSelect } from '../../shared/ui/SearchSelect';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const getCurrentMonth = () => new Date().toISOString().slice(0, 7);
 
-const MonthlyUsage = () => {
-    const { schoolId: defaultSchoolId } = useAuthData();
+const MonthlyUsageSchool = () => {
+    const navigate = useNavigate()
+    // const { schoolId: defaultSchoolId } = useAuthData();
 
-    const [selectedSchoolId, setSelectedSchoolId] = useState<string>(defaultSchoolId || '');
+    const [searchParams, _setSearchParams] = useSearchParams()
+
+    const schoolId = searchParams.get("schoolId")
+
+    const [selectedSchoolId, setSelectedSchoolId] = useState<string>(schoolId || '');
     const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonth());
 
     const { data: schools } = useGetAllSchools();
@@ -172,7 +30,7 @@ const MonthlyUsage = () => {
     const { data: s3AiCost, isLoading: s3AiLoading } = useGetS3AndAiCost(selectedSchoolId, selectedMonth);
 
     // Mongo/EC2 costShare: only finalized by the cron at month-end, so use live calc for current month only
-    const { data: liveMongo, isLoading: mongoLoading } = useGetLiveMongoCostShare(isCurrentMonth ? selectedSchoolId : undefined);
+    const { data: liveMongo, isLoading: mongoLoading } = useGetLiveMongoCostShare(isCurrentMonth ? selectedSchoolId : undefined, "free");
     const { data: liveEc2, isLoading: ec2Loading } = useGetLiveEc2CostShare(isCurrentMonth ? selectedSchoolId : undefined);
 
     // const mongoData = isCurrentMonth ? liveMongo : usage?.database;
@@ -210,7 +68,7 @@ const MonthlyUsage = () => {
     return (
         <div className="w-full max-w-full h-full max-full overflow-y-auto mx-auto p-2  space-y-6">
 
-            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            {/* <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
                         <i className="fas fa-chart-line text-primary"></i>
@@ -234,106 +92,52 @@ const MonthlyUsage = () => {
                         className="w-full sm:w-44 px-3 py-2 rounded-md border border-border bg-surface text-foreground text-sm focus:outline-none focus:border-primary"
                     />
                 </div>
-            </header>
-            {/* 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-surface border border-border rounded-lg p-4">
-                    <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-                        <i className="fas fa-database text-primary"></i>
-                        Storage (S3)
-                    </h2>
-                    {usageLoading || s3AiLoading ? (
-                        <p className="text-sm text-muted">Loading...</p>
-                    ) : (
-                        <div className="space-y-1 text-sm text-foreground">
-                            <p>Uploads: <span className="font-medium">{usage?.storage.uploads ?? 0}</span></p>
-                            <p>Downloads: <span className="font-medium">{usage?.storage.downloads ?? 0}</span></p>
-                            <p>Storage Used: <span className="font-medium">{((usage?.storage.storageBytes ?? 0) / 1e9).toFixed(2)} GB</span></p>
+            </header> */}
 
-
-                            <div className="pt-2 border-t border-border mt-2 text-[11px] text-muted leading-relaxed space-y-0.5">
-                                <p>Storage: {(s3AiCost?.breakdown?.s3.storageGB ?? 0).toFixed(4)} GB × ${s3AiCost?.breakdown?.rates.s3StoragePerGB} × ₹{s3AiCost?.breakdown?.usdToInr} = ₹{(s3AiCost?.breakdown?.s3.storageCostINR ?? 0).toFixed(4)}</p>
-                                <p>Uploads: {s3AiCost?.breakdown?.s3.uploads ?? 0} × ${s3AiCost?.breakdown?.rates.s3UploadPer1000}/1000 × ₹{s3AiCost?.breakdown?.usdToInr} = ₹{(s3AiCost?.breakdown?.s3.uploadCostINR ?? 0).toFixed(4)}</p>
-                                <p>Downloads: {s3AiCost?.breakdown?.s3.downloads ?? 0} × ${s3AiCost?.breakdown?.rates.s3DownloadPer1000}/1000 × ₹{s3AiCost?.breakdown?.usdToInr} = ₹{(s3AiCost?.breakdown?.s3.downloadCostINR ?? 0).toFixed(4)}</p>
-                                <p>Rate: $1 = ₹{s3AiCost?.breakdown?.usdToInr}</p>
-                            </div>
-                            <p className="pt-2 text-base font-bold text-primary">
-                                ₹{(s3AiCost?.s3CostINR ?? 0).toFixed(2)}
-                            </p>
-                        </div>
-                    )}
-                </div>
-
-                <div className="bg-surface border border-border rounded-lg p-4">
-                    <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-                        <i className="fas fa-robot text-primary"></i>
-                        AI (Gemini)
-                    </h2>
-                    {usageLoading || s3AiLoading ? (
-                        <p className="text-sm text-muted">Loading...</p>
-                    ) : (
-                        <div className="space-y-1 text-sm text-foreground">
-                            <p>Calls: <span className="font-medium">{usage?.ai.calls ?? 0}</span></p>
-                            <p>Prompt Tokens: <span className="font-medium">{usage?.ai.promptTokens ?? 0}</span></p>
-                            <p>Completion Tokens: <span className="font-medium">{usage?.ai.completionTokens ?? 0}</span></p>
-                            <div className="pt-2 border-t border-border mt-2 text-[11px] text-muted leading-relaxed space-y-0.5">
-                                <p>Input: {s3AiCost?.breakdown?.ai.promptTokens ?? 0} tok × ${s3AiCost?.breakdown?.rates.geminiInputPer1M}/1M × ₹{s3AiCost?.breakdown?.usdToInr} = ₹{(s3AiCost?.breakdown?.ai.inputCostINR ?? 0).toFixed(5)}</p>
-                                <p>Output: {s3AiCost?.breakdown?.ai.completionTokens ?? 0} tok × ${s3AiCost?.breakdown?.rates.geminiOutputPer1M}/1M × ₹{s3AiCost?.breakdown?.usdToInr} = ₹{(s3AiCost?.breakdown?.ai.outputCostINR ?? 0).toFixed(5)}</p>
-                                <p>Rate: $1 = ₹{s3AiCost?.breakdown?.usdToInr}</p>
-                            </div>
-                            <p className="pt-2 text-base font-bold text-primary">
-                                ₹{(s3AiCost?.aiCostINR ?? 0).toFixed(2)}
-                            </p>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-surface border border-border rounded-lg p-4">
-                    <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-                        <i className="fas fa-leaf text-primary"></i>
-                        MongoDB
-                        {mongoDisplay?.isFreeTier && (
-                            <span className="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-primary-soft text-primary">
-                                Free Tier
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex items-start gap-3">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-9 h-9 rounded-lg border border-border bg-surface flex items-center justify-center text-muted hover:text-foreground hover:bg-background/40 transition-colors shrink-0 mt-0.5"
+                    >
+                        <i className="fas fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
+                            <i className="fas fa-school text-primary"></i>
+                            {schools?.find((s) => s._id === selectedSchoolId)?.name ?? 'Select a school'}
+                        </h1>
+                        <p className="text-sm text-muted mt-1 flex font-semibold items-center gap-1.5">
+                            <i className="fas fa-indian-rupee-sign text-[11px]"></i>
+                            Total cost this month:
+                            <span className="font-semibold text-foreground">
+                                ₹{(
+                                    (s3AiCost?.s3CostINR ?? 0) +
+                                    (s3AiCost?.aiCostINR ?? 0) +
+                                    (mongoDisplay?.costShare ?? 0) +
+                                    (ec2Display?.costShare ?? 0)
+                                ).toFixed(2)}
                             </span>
-                        )}
-                    </h2>
-                    {mongoLoading || usageLoading ? (
-                        <p className="text-sm text-muted">Loading...</p>
-                    ) : (
-                        <div className="space-y-1 text-sm text-foreground">
-                            <p>Students: <span className="font-medium">{mongoDisplay?.studentCount ?? 0}</span></p>
-                            <p>Student Records: <span className="font-medium">{mongoDisplay?.studentRecordCount ?? 0}</span></p>
-                            <p className="pt-2 text-base font-bold text-primary">
-                                ₹{(mongoDisplay?.costShare ?? 0).toFixed(2)}
-                            </p>
-                        </div>
-                    )}
+                        </p>
+                    </div>
                 </div>
 
-                <div className="bg-surface border border-border rounded-lg p-4">
-                    <h2 className="text-sm font-semibold text-muted flex items-center gap-2 mb-3">
-                        <i className="fas fa-server text-primary"></i>
-                        EC2
-                        <span className="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-primary-soft text-primary">
-                            Total: ₹{(ec2Display?.totalEc2Bill ?? 0).toFixed(2)}
-                        </span>
-                    </h2>
-                    {ec2Loading ? (
-                        <p className="text-sm text-muted">Loading...</p>
-                    ) : (
-                        <div className="space-y-1 text-sm text-foreground">
-                            <p>Per Hour: <span className="font-medium">₹{(ec2Display?.costPerHourINR ?? 0).toFixed(2)}</span></p>
-                            <p className="pt-2 text-base font-bold text-primary">
-                                ₹{(ec2Display?.costShare ?? 0).toFixed(2)}
-                            </p>
-                        </div>
-                    )}
-                </div>
-            </div> */}
+                <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                    <SearchSelect
+                        options={schools?.map((school) => ({ label: school.name, value: school._id })) ?? []}
+                        value={selectedSchoolId}
+                        onChange={(opt: any) => setSelectedSchoolId(opt?.value)}
+                        placeholder="Select school..."
+                    />
 
+                    <input
+                        type="month"
+                        value={selectedMonth}
+                        onChange={(e) => setSelectedMonth(e.target.value)}
+                        className="w-full sm:w-44 px-3 py-2 rounded-md border border-border bg-surface text-foreground text-sm focus:outline-none focus:border-primary"
+                    />
+                </div>
+            </header>
 
             {/* Row 1: Storage (S3) + AI (Gemini) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -588,7 +392,7 @@ const MonthlyUsage = () => {
                         </div>
                         <span className="flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full bg-primary-soft text-primary">
                             <i className="fas fa-receipt text-[9px]"></i>
-                           Total Bill: ₹{(ec2Display?.totalEc2Bill ?? 0).toFixed(2)}
+                            Total Bill: ₹{(ec2Display?.totalEc2Bill ?? 0).toFixed(2)}
                         </span>
                     </div>
 
@@ -609,7 +413,7 @@ const MonthlyUsage = () => {
                             <div className="flex items-center justify-between rounded-lg bg-primary-soft px-3.5 py-2.5">
                                 <span className="flex items-center gap-2 text-xs font-medium text-primary">
                                     <i className="fas fa-indian-rupee-sign text-[10px]"></i>
-                                    Cost 
+                                    Cost
                                 </span>
                                 <span className="text-lg font-bold text-primary">₹{(ec2Display?.costShare ?? 0).toFixed(2)}</span>
                             </div>
@@ -621,4 +425,4 @@ const MonthlyUsage = () => {
     );
 };
 
-export default MonthlyUsage;
+export default MonthlyUsageSchool;

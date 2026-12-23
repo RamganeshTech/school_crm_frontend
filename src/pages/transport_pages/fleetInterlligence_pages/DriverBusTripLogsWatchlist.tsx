@@ -5,8 +5,11 @@ import {
     type IFleetIntelligenceParams,
     type IDriverBusTripLogsV1Entry,
     type ITripLogEntry,
+    type IBusStudentEntry,
+
 } from "../../../api_services/transport_api/fleetIntelligenceApi";
 import { TableContainer, THead, Th, TBody, Tr, Td } from "../../../shared/ui/TableLayout";
+import { Button } from "../../../shared/ui/Button";
 
 function statusBadgeClasses(status: string) {
     return status === "completed" ? "bg-success/10 text-success" : "bg-warning/10 text-warning";
@@ -41,6 +44,18 @@ export default function DriverBusTripLogsWatchlist({ params, enabled = true }: D
         setExpanded((prev) => {
             const next = new Set(prev);
             next.has(key) ? next.delete(key) : next.add(key);
+            return next;
+        });
+    };
+
+    // NEW — per-row view toggle, 'trips' is the default; a row shows ONE of
+    // the two tables at a time, never both
+    const [rowView, setRowView] = useState<Map<string, "trips" | "students">>(new Map());
+    const viewFor = (key: string) => rowView.get(key) ?? "trips";
+    const toggleView = (key: string) => {
+        setRowView((prev) => {
+            const next = new Map(prev);
+            next.set(key, viewFor(key) === "trips" ? "students" : "trips");
             return next;
         });
     };
@@ -170,10 +185,29 @@ export default function DriverBusTripLogsWatchlist({ params, enabled = true }: D
                                             ></i>
                                         </Td>
                                     </Tr>
+                                   
+
                                     {isOpen && (
                                         <Tr className="bg-sub-header/40">
                                             <Td colSpan={7} className="p-0">
                                                 <div className="px-4 py-3 sm:px-10">
+                                                    <div className="mb-2 flex items-center justify-between">
+                                                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                                            {viewFor(key) === "trips" ? "Daily trip logs" : "Students on this bus"}
+                                                        </span>
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => toggleView(key)}
+                                                        >
+                                                            <i className={`fas ${viewFor(key) === "trips" ? "fa-user-group" : "fa-road"} mr-1.5 text-[11px]`}></i>
+                                                            {viewFor(key) === "trips"
+                                                                ? `View students on this bus (${row.studentsCount})`
+                                                                : "View daily trip logs"}
+                                                        </Button>
+                                                    </div>
+                                                    {viewFor(key) === "trips" ? (
                                                     <table className="w-full border-separate border-spacing-y-1.5">
                                                         <thead>
                                                             <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-muted">
@@ -194,6 +228,9 @@ export default function DriverBusTripLogsWatchlist({ params, enabled = true }: D
                                                             ))}
                                                         </tbody>
                                                     </table>
+ ) : (
+                                                        <StudentsOnBusTable students={row.students} />
+                                                    )}
                                                 </div>
                                             </Td>
                                         </Tr>
@@ -256,5 +293,51 @@ function TripLogRow({ trip, idx }: { trip: ITripLogEntry; idx: number }) {
                 </button>
             </td>
         </tr>
+    );
+}
+
+
+function StudentsOnBusTable({ students }: { students: IBusStudentEntry[] }) {
+    if (students.length === 0) {
+        return (
+            <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sub-header">
+                    <i className="fas fa-user-group text-xl text-muted"></i>
+                </div>
+                <p className="text-sm font-medium text-muted">No students assigned to this bus.</p>
+            </div>
+        );
+    }  
+    return (
+        <div className="mt-2 overflow-x-auto">
+            <table className="w-full border-separate border-spacing-y-1.5 text-xs">
+                <thead>
+                    <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-muted">
+                        <th className="px-3 pb-1">S.No</th>
+                        <th className="px-3 pb-1">Student</th>
+                        <th className="px-3 pb-1">Class</th>
+                        <th className="px-3 pb-1">Section</th>
+                        <th className="px-3 pb-1">Father</th>
+                        <th className="px-3 pb-1">Mother</th>
+                        <th className="px-3 pb-1">Mobile</th>
+                        <th className="px-3 pb-1">Alternate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {students.map((s, idx) => (
+                        <tr key={s.studentId} className="rounded-lg bg-background">
+                            <td className="whitespace-nowrap rounded-l-lg px-3 py-2 font-medium text-muted">{idx + 1}</td>
+                            <td className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">{s.studentName}</td>
+                            <td className="whitespace-nowrap px-3 py-2  font-medium text-muted">{s.className ?? "—"}</td>
+                            <td className="whitespace-nowrap px-3 py-2  font-medium text-muted">{s.sectionName ?? "—"}</td>
+                            <td className="whitespace-nowrap px-3 py-2  font-medium text-muted">{s.fatherName ?? "—"}</td>
+                            <td className="whitespace-nowrap px-3 py-2  font-medium text-muted">{s.motherName ?? "—"}</td>
+                            <td className="whitespace-nowrap px-3 py-2  font-medium text-foreground">{s.mobileNumber ?? "—"}</td>
+                            <td className="whitespace-nowrap rounded-r-lg font-medium px-3 py-2 text-muted">{s.alternateMobile ?? "—"}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     );
 }

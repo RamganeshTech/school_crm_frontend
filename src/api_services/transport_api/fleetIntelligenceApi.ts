@@ -254,6 +254,16 @@ export const useGetFleetWatchlistV1 = (params: IFleetIntelligenceParams, enabled
 };
 
 
+export interface IBusStudentEntry {
+    studentId: string;
+    studentName: string;
+    mobileNumber: string | null;
+    alternateMobile: string | null;
+    fatherName: string | null;
+    motherName: string | null;
+    className: string | null;
+    sectionName: string | null;
+};
 
 export interface ITripLogEntry {
     tripId: string;
@@ -276,6 +286,8 @@ export interface IDriverBusTripLogsV1Entry {
     driverName: string;
     tripsCount: number;            // how many trips THIS driver drove on THIS bus in range
     trips: ITripLogEntry[];        // every trip for the row, with its dailyLogNo + _id
+    students: IBusStudentEntry[];      // NEW
+    studentsCount: number;       // NEW
 }
 
 interface DriverBusTripLogsV1Response extends BaseResponse<IDriverBusTripLogsV1Entry[]> {
@@ -343,7 +355,7 @@ export interface IFuelEfficiencyResponse {
 }
 
 
-export const useGetFuelEfficiency = (params: IFuelEfficiencyParams, enabled:boolean) => {
+export const useGetFuelEfficiency = (params: IFuelEfficiencyParams, enabled: boolean) => {
     const { currentRole } = useAuthData();
 
     return useQuery({

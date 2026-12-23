@@ -2,14 +2,22 @@ import { lazy, Suspense } from 'react';
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import { ToastContainer } from './shared/ui/ToastContext';
 import { useAuthCheck } from './hooks/useAuthCheck';
-import { ACADEMIC_ACCESS, AUTH_CHECK_ROLES,  AUTH_ROLE_WITHOUT_DRIVER,  FINANCE_ACCESS, HIGHER_OFFICIALS, MANAGEMENT_ONLY, ONLY_DRIVER, STAFF_ALL, SUPER_ADMIN_ONLY } from './constants/constants';
+import { ACADEMIC_ACCESS, AUTH_CHECK_ROLES, AUTH_ROLE_WITHOUT_DRIVER, FINANCE_ACCESS, HIGHER_OFFICIALS, MANAGEMENT_ONLY, ONLY_DRIVER, STAFF_ALL, SUPER_ADMIN_ONLY } from './constants/constants';
 import { SocketProvider } from './lib/SocketContext';
 import { DashboardHomeRedirect } from './pages/Dashboard/DashboardRedirect';
-const DownloadSection = lazy(() => import( './pages/download_app/DownloadSection'));
+const DownloadSection = lazy(() => import('./pages/download_app/DownloadSection'));
 import StudentModuleGuard from './shared/components/StudentModuleGuard';
-import AiFleetReport from './pages/transport_pages/aiFleetReport_pages/AiFleetReport';
-import MonthlyUsage from './pages/monthlyUsage_pages/MonthlyUsage';
-import GeofenceCandidatesPage from './pages/transport_pages/geoFenceCandidate_pages/GeofenceCandidates';
+// import AiFleetReport from './pages/transport_pages/aiFleetReport_pages/AiFleetReport';
+// import GeofenceCandidatesPage from './pages/transport_pages/geoFenceCandidate_pages/GeofenceCandidates';
+// import MonthlyUsageMain from './pages/monthlyUsage_pages/MonthlyUsageMain';
+// import MonthlyUsageSchool from './pages/monthlyUsage_pages/MonthlyUsage';
+
+
+const AiFleetReport = lazy(() => import('./pages/transport_pages/aiFleetReport_pages/AiFleetReport'));
+const GeofenceCandidatesPage = lazy(() => import('./pages/transport_pages/geoFenceCandidate_pages/GeofenceCandidates'));
+const MonthlyUsageMain = lazy(() => import('./pages/monthlyUsage_pages/MonthlyUsageMain'));
+const MonthlyUsageSchool = lazy(() => import('./pages/monthlyUsage_pages/MonthlyUsage'));
+
 // import DriverSubstitute from './pages/transport_pages/driver_substitute_pages/DriverSubstitute';
 // import GeoFence from './pages/transport_pages/geoFence_pages/GeoFence';
 // import AllBusLive from './pages/transport_pages/allBusLive_pages/AllBusLive';
@@ -27,8 +35,8 @@ const FleetIntelligence = lazy(() => import('./pages/transport_pages/fleetInterl
 const TransportDetectionRule = lazy(() => import('./pages/transport_pages/transportDetectionRule_pages/TransportDetectionRule'));
 const Classification = lazy(() => import('./pages/transport_pages/classification_pages/Classification'));
 
-const BusTrackerMain = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerMain'));
-const BusTrackerParent = lazy(() => import( './pages/transport_pages/busTracker_pages/BusTrackerParent'));
+const BusTrackerMain = lazy(() => import('./pages/transport_pages/busTracker_pages/BusTrackerMain'));
+const BusTrackerParent = lazy(() => import('./pages/transport_pages/busTracker_pages/BusTrackerParent'));
 const TermsAndConditions = lazy(() => import('./pages/confidentials/termsAndConditons/TermsAndConditions'));
 const NotificationMain = lazy(() => import('./pages/notification/NotficationMain'));
 const PremisesSingle = lazy(() => import('./pages/eb_pages/premises_pages/PremisesSingle'));
@@ -294,7 +302,9 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={SUPER_ADMIN_ONLY} />}>
 
                   <Route path="school-list" element={<SchoolListMain />} />
-                  <Route path="usage" element={<MonthlyUsage />} />
+                  <Route path="usage" element={<MonthlyUsageMain />} >
+                    <Route path="single" element={<MonthlyUsageSchool />} />
+                  </Route>
 
                 </Route>
 

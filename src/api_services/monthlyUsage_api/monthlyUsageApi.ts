@@ -93,17 +93,69 @@ export const useGetMonthlyUsage = (schoolId: string | undefined, month: string |
     refetchOnWindowFocus: false,
   });
 };
-// --- Hook 2: Get Live MongoDB Cost Share ---
-export const useGetLiveMongoCostShare = (schoolId: string | undefined) => {
+
+
+interface OrgWideCostSummaryData {
+  month: string;
+  version: "free" | "paid";
+  usdToInr: number;
+  totalSchools: number;
+  totalStudents: number;
+  s3CostINR: number;
+  aiCostINR: number;
+  mongoCostINR: number;
+  ec2CostINR: number;
+  grandTotalINR: number;
+  breakdown: {
+    s3: { storageGB: number; uploads: number; downloads: number };
+    ai: { calls: number; promptTokens: number; completionTokens: number };
+  };
+}
+
+interface GetOrgWideCostSummaryResponse extends BaseResponse {
+  data: OrgWideCostSummaryData;
+}
+
+
+// --- Hook 2: Get Org-Wide Cost Summary (All Schools, For a Month) ---
+export const useGetOrgWideCostSummary = (month: string | undefined, version: "free" | "paid" = "free") => {
   const { currentRole } = useAuthData();
   return useQuery({
-    queryKey: ['liveMongoCostShare', schoolId],
+    queryKey: ['orgWideCostSummary', month, version],
+    queryFn: async () => {
+      try {
+        checkPermission(currentRole, ["correspondent"]);
+
+        const { data } = await Api.get<GetOrgWideCostSummaryResponse>(
+          `/api/performace-measurement/monthly-usage/get-all-school?month=${month}&version=${version}`
+        );
+
+        if (data.ok) {
+          return data.data;
+        } else {
+          throw new Error(data.message || 'Failed to fetch org-wide cost summary');
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(errorMessage);
+      }
+    },
+    enabled: !!month,
+    refetchOnWindowFocus: false,
+  });
+};
+
+// --- Hook 2: Get Live MongoDB Cost Share ---
+export const useGetLiveMongoCostShare = (schoolId: string | undefined, version: "free" | "paid" = "free") => {
+  const { currentRole } = useAuthData();
+  return useQuery({
+    queryKey: ['liveMongoCostShare', schoolId, version],
     queryFn: async () => {
       try {
         checkPermission(currentRole, ["correspondent"]);
 
         const { data } = await Api.get<GetMongoLiveCostShareResponse>(
-          `/api/performace-measurement/monthly-usage/mongo-cost?schoolId=${schoolId}`
+          `/api/performace-measurement/monthly-usage/mongo-cost?schoolId=${schoolId}&version=${version}`
         );
 
         if (data.ok) {
@@ -119,6 +171,58 @@ export const useGetLiveMongoCostShare = (schoolId: string | undefined) => {
     enabled: !!schoolId,
     refetchOnWindowFocus: false,
 
+  });
+};
+
+interface SchoolWiseCostItem {
+  schoolId: string;
+  schoolName: string;
+  studentCount: number;
+  s3CostINR: number;
+  aiCostINR: number;
+  mongoCostINR: number;
+  ec2CostINR: number;
+  totalCostINR: number;
+}
+
+interface AllSchoolsCostSummaryData {
+  month: string;
+  version: "free" | "paid";
+  usdToInr: number;
+  totalSchools: number;
+  totalStudents: number;
+  schools: SchoolWiseCostItem[];
+}
+
+interface GetAllSchoolsCostSummaryResponse extends BaseResponse {
+  data: AllSchoolsCostSummaryData;
+}
+
+// --- Hook 3: Get School-Wise Cost Summary (All Schools, For a Month) ---
+export const useGetAllSchoolsCostSummary = (month: string | undefined, version: "free" | "paid" = "free") => {
+  const { currentRole } = useAuthData();
+  return useQuery({
+    queryKey: ['allSchoolsCostSummary', month, version],
+    queryFn: async () => {
+      try {
+        checkPermission(currentRole, ["correspondent"]);
+
+        const { data } = await Api.get<GetAllSchoolsCostSummaryResponse>(
+          `/api/performace-measurement/monthly-usage/get-all-schools-cost?month=${month}&version=${version}`
+        );
+
+        if (data.ok) {
+          return data.data;
+        } else {
+          throw new Error(data.message || 'Failed to fetch school-wise cost summary');
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(errorMessage);
+      }
+    },
+    enabled: !!month,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -227,3 +331,7 @@ export const useGetS3AndAiCost = (schoolId: string | undefined, month: string | 
 
   });
 };
+
+
+
+
