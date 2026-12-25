@@ -23,6 +23,7 @@ export interface IGeofenceCandidate {
     _id: string;
     schoolId: string;
     kind: GeofenceCandidateKind;
+    geoFenceCandidateNo: string;
     suggestedName: string | null;
 
     // point only
@@ -36,10 +37,11 @@ export interface IGeofenceCandidate {
     occurrenceCount: number;
     timesAsked: number;
 
-    tripIds: IGeofenceCandidateTripRef[] | string[];
+    tripIds: IGeofenceCandidateTripRef[];
     status: GeofenceCandidateStatus;
     classificationId: string | null; // populated as full doc on getById, left as-is here
     resultingGeofenceId: string | null;
+
 
     createdAt: string;
     updatedAt: string;
@@ -52,11 +54,11 @@ export interface IGetGeofenceCandidatesFilters {
 
 export interface IAddGeofenceFromCandidatePayload {
     id: string;
+    kind: "point" | "corridor";
     type: GeofenceType;
-    name?: string;
+    name: string;
     radiusM?: number;      // point override
     corridorWidthM?: number; // corridor override
-    isActive?: boolean;
 }
 
 interface BaseResponse<T> {

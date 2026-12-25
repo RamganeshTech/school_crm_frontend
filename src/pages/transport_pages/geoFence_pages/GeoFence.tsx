@@ -1178,6 +1178,7 @@ export const GEOFENCE_TYPES: GeofenceType[] = [
     "Route stop",
     "Approved halt (meal)",
     "Home",
+    'Route corridor'
 ];
 
 export const TYPE_COLOR: Record<GeofenceType, string> = {
@@ -2181,7 +2182,7 @@ export default function GeoFence() {
                                                 })()}
                                         </Map>
 
-                                        <MapSearchBox onSelect={(lat, lng) => setPointSearchTarget([lat, lng])} />
+                                        <MapSearchBox onSelect={(lat, lng) => setPointSearchTarget([lat, lng])} biasCenter={mapCenterLatLng} />
                                     </div>
 
                                     {form.linkedCorridorIds.length > 0 && (
@@ -2250,25 +2251,6 @@ export default function GeoFence() {
                                             )}
 
                                             {form.routeClickedPoints.map((p, i) => (
-                                                // <GMarker
-                                                //     key={i}
-                                                //     position={toLatLng(p)}
-                                                //     draggable
-                                                //     icon={markerIcon(
-                                                //         i === 0
-                                                //             ? "#059669"
-                                                //             : i === form.routeClickedPoints.length - 1
-                                                //                 ? "#E11D48"
-                                                //                 : "#7C3AED"
-                                                //     )}
-                                                //     onDragEnd={(lat, lng) => {
-                                                //         setForm((f) => {
-                                                //             const next = [...f.routeClickedPoints];
-                                                //             next[i] = [lat, lng];
-                                                //             return { ...f, routeClickedPoints: next };
-                                                //         });
-                                                //     }}
-                                                // >
 
                                                 <GMarker
                                                     key={i}
@@ -2315,7 +2297,8 @@ export default function GeoFence() {
                                             ))}
                                         </Map>
 
-                                        <MapSearchBox onSelect={(lat, lng) => setCorridorSearchTarget([lat, lng])} />
+                                        {/* <MapSearchBox onSelect={(lat, lng) => setCorridorSearchTarget([lat, lng])}  biasCenter={mapCenterLatLng} /> */}
+                                        <MapSearchBox onSelect={(lat, lng) => setCorridorSearchTarget([lat, lng])} biasCenter={mapCenterLatLng} />
 
                                         {routeLoading && (
                                             <div className="absolute top-2 right-2 bg-surface border border-border rounded-lg px-2 py-1 text-xs text-muted shadow">

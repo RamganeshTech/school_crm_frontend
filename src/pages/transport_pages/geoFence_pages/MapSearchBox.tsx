@@ -166,7 +166,7 @@ export function FlyToLocation({ target }: { target: [number, number] | null }) {
     return null;
 }
 
-export function MapSearchBox({ onSelect }: { onSelect: (lat: number, lng: number) => void }) {
+export function MapSearchBox({ onSelect, biasCenter, }: { onSelect: (lat: number, lng: number) => void, biasCenter: google.maps.LatLngLiteral;}) {
     const placesLib = useMapsLibrary("places");
     const [inputValue, setInputValue] = useState("");
     const debouncedValue = useDebounce(inputValue, 700);
@@ -184,9 +184,19 @@ export function MapSearchBox({ onSelect }: { onSelect: (lat: number, lng: number
         }
 
         let cancelled = false;
+        // placesLib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+        //     input: debouncedValue,
+        //     sessionToken: sessionTokenRef.current,
+
         placesLib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
             input: debouncedValue,
             sessionToken: sessionTokenRef.current,
+            locationBias: {
+                center: biasCenter,
+                radius: 50000,
+            },
+            region: "in",
+            includedRegionCodes: ["in"],
         }).then(({ suggestions }) => {
             if (!cancelled) setSuggestions(suggestions);
         });
