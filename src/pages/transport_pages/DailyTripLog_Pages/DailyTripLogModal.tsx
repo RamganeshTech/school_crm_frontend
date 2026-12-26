@@ -22,6 +22,7 @@ import TripRouteHistoryMap from '../busTracker_pages/TripRouteHistoryMap';
 import { useRoleCheck } from '../../../hooks/useRoleCheck';
 import TripRouteHistoryPlayerMap from '../busTracker_pages/TripRouteHistoryPlayerMap';
 import { useNavigate } from 'react-router-dom';
+import { useGetBusAssignedStudents } from '../../../api_services/student_api/studentMainApi';
 
 interface DailyTripLogModalProps {
     isOpen: boolean;
@@ -80,9 +81,22 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
     // the trip is "live" for THIS specific log only if the ongoing trip's id matches this log's id
     const isThisTripLive = liveLocationData?.ongoing && liveLocationData?.tripId === logId;
 
+
+    // const [formData, setFormData] = useState(initialFormState);
+    // const [isEditMode, setIsEditMode] = useState(false);
+    // const [showDriverImagePopup, setShowDriverImagePopup] = useState(false);
+
     const [formData, setFormData] = useState(initialFormState);
     const [isEditMode, setIsEditMode] = useState(false);
     const [showDriverImagePopup, setShowDriverImagePopup] = useState(false);
+    const [showStudentsModal, setShowStudentsModal] = useState(false);
+
+    // students travelling in the assigned bus — fetched only once the "Show Students List" popup is opened
+    const { data: busStudentsData, isLoading: isLoadingBusStudents } = useGetBusAssignedStudents(
+        resolvedBusId,
+        showStudentsModal && !!resolvedBusId
+    );
+
 
     // --- Initialize Form on Open ---
     useEffect(() => {
@@ -233,10 +247,10 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                     <form onSubmit={handleSubmit} className="flex flex-col h-full space-y-6">
 
                         {/* Scrollable Content Area */}
-                        <div className="space-y-6 overflow-y-auto custom-scrollbar pr-2 flex-1 pb-4 mt-2">
+                        <div className="space-y-6 overflow-y-auto custom-scrollbar sm:pr-2 flex-1 pb-4 mt-2">
 
 
-                            <div className="bg-surface/50 p-5 rounded-xl border border-border/50 space-y-5">
+                            <div className="bg-surface/50 p-3 sm:p-5 rounded-xl border border-border/50 space-y-5">
                                 <h4 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center gap-2">
                                     <i className="fas fa-route text-muted"></i> Trip Information
                                 </h4>
@@ -265,18 +279,6 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                                 onChange={(opt) => handleSelectChange('busId', String(opt.value))}
                                                 placeholder="Search & Select Bus..."
                                             />
-                                            //     ) : (
-                                            //         <div className="flex items-center gap-2.5">
-                                            //             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                            //                 <i className="fas fa-bus text-primary text-xs"></i>
-                                            //             </div>
-                                            //             <p className="font-medium text-foreground leading-tight">
-                                            //                 {logData?.busId?.registrationNo || busOptions.find((opt: any) => opt.value === formData.busId)?.label || 'Unknown Bus'}
-                                            //             </p>
-                                            //         </div>
-                                            //     )}
-                                            // </InfoField>
-
                                         ) : (
                                             <div className="flex items-center gap-2.5">
                                                 <div className="flex items-center gap-2.5">
@@ -301,35 +303,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                         )}
                                     </InfoField>
 
-                                    {/* {!isEditMode && actualLogData?.driverId && (
-                                        <InfoField label="Driver" isEdit={false}>
-                                            <div className="flex items-center gap-3">
-                                                {actualLogData.driverId?.profileImage?.url ? (
-                                                    <img
-                                                        src={actualLogData.driverId.profileImage.url}
-                                                        alt={actualLogData.driverId?.userName || 'Driver'}
-                                                        onClick={() => setShowDriverImagePopup(true)}
-                                                        className="w-12 h-12 rounded-full object-cover shrink-0 border border-border cursor-pointer hover:opacity-90 transition-opacity"
-                                                    />
-                                                ) : (
-                                                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                                        <span className="text-primary text-base font-semibold">
-                                                            {actualLogData.driverId?.userName?.charAt(0)?.toUpperCase() || '?'}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                <div>
-                                                    <p className="font-medium text-foreground leading-tight">
-                                                        {actualLogData.driverId?.userName}
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                                                        <i className="fas fa-phone text-[10px]"></i>
-                                                        {actualLogData.driverId?.phoneNo || 'N/A'}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </InfoField>
-                                    )} */}
+
 
 
                                     {!isEditMode && actualLogData?.driverId && (
@@ -463,39 +437,6 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                         </InfoField>
                                     )}
 
-                                    {/* Odometer vs GPS comparison (View Mode Only, full width) */}
-                                    {/* {!isEditMode && (
-                                    <div className="sm:col-span-2 bg-background border border-border/60 rounded-lg p-4 flex flex-wrap items-center gap-x-8 gap-y-3">
-                                        <div>
-                                            <label className="text-xs font-semibold text-muted uppercase tracking-wide block mb-1">Odometer (Manual)</label>
-                                            <p className="font-bold text-success text-sm">
-                                                {actualLogData?.kmRun !== undefined && actualLogData?.kmRun !== null
-                                                    ? `${actualLogData.kmRun} km`
-                                                    : <span className="text-xs text-muted">-</span>}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <label className="text-xs font-semibold text-muted uppercase tracking-wide block mb-1">GPS Tracked</label>
-                                            <p className={`font-bold text-sm ${actualLogData?.kmDiscrepancyFlag ? "text-warning" : "text-foreground"}`}>
-                                                {Number(actualLogData?.trackedKm ?? 0).toFixed(2)} km
-                                            </p>
-                                        </div>
-                                        {actualLogData?.kmRun !== undefined && actualLogData?.kmRun !== null && actualLogData?.trackedKm !== undefined && (
-                                            <div>
-                                                <label className="text-xs font-semibold text-muted uppercase tracking-wide block mb-1">Difference</label>
-                                                <p className={`font-bold text-sm ${actualLogData?.kmDiscrepancyFlag ? 'text-warning' : 'text-muted-foreground'}`}>
-                                                    {(Number(actualLogData.kmRun) - Number(actualLogData.trackedKm)).toFixed(2)} km
-                                                    {actualLogData?.kmDiscrepancyFlag && ' ⚠'}
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
-                                )} */}
-
-
-                                    {/* Odometer vs GPS comparison (View Mode Only, full width) */}
-                                    {/* {!isEditMode && (
-                                        <div className="sm:col-span-2 grid grid-cols-3 divide-x divide-border border border-border/60 rounded-xl overflow-hidden bg-background"> */}
 
                                     {!isEditMode && (
                                         <div className="sm:col-span-3 grid grid-cols-3 divide-x divide-border border border-border/60 rounded-xl overflow-hidden bg-background">
@@ -529,6 +470,24 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                         </div>
                                     )}
                                 </div>
+
+                                {/* Students travelling in this bus */}
+                                {resolvedBusId && (
+                                    <div className="mt-2">
+                                        <Button
+                                            type="button"
+                                            onClick={() => setShowStudentsModal(true)}
+                                            leftIcon='fas fa-user-graduate'
+                                        // className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-foreground hover:bg-surface transition-colors"
+                                        >
+                                            <i className="fas fa-user-graduate text-primary text-xs"></i>
+                                            Show Students List
+                                            <span className="inline-flex items-center ml-2 justify-center rounded-full  bg-surface text-primary px-2 py-0.5 text-[11px] font-bold">
+                                                {busStudentsData?.totalStudents ?? 0}
+                                            </span>
+                                        </Button>
+                                    </div>
+                                )}
 
                                 {/* Notes */}
                                 <div className="mt-4">
@@ -639,6 +598,142 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                     />
                 </div>
             )}
+
+
+            {showDriverImagePopup && actualLogData?.driverId?.profileImage?.url && (
+                <div
+                    className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center p-4"
+                    onClick={() => setShowDriverImagePopup(false)}
+                >
+                    <button
+                        type="button"
+                        onClick={() => setShowDriverImagePopup(false)}
+                        className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                    >
+                        <i className="fas fa-times text-lg"></i>
+                    </button>
+                    <img
+                        src={actualLogData.driverId.profileImage.url}
+                        alt={actualLogData.driverId?.userName || 'Driver'}
+                        onClick={(e) => e.stopPropagation()}
+                        className="max-w-[90vw] max-h-[85vh] rounded-xl object-contain shadow-2xl cursor-default"
+                    />
+                </div>
+            )}
+
+            {showStudentsModal && (
+                <div
+                    className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-3 sm:p-6"
+                    onClick={() => setShowStudentsModal(false)}
+                >
+                    <div
+                        className="w-full max-w-3xl max-h-[85vh] bg-surface rounded-xl sm:rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div className="flex items-center justify-between px-3.5 sm:px-6 py-3 sm:py-4 border-b border-border shrink-0 bg-gradient-to-r from-primary/5 to-transparent">
+                            <div className="flex items-center gap-2.5 sm:gap-3">
+                                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                                    <i className="fas fa-user-graduate text-primary text-xs sm:text-sm"></i>
+                                </div>
+                                <div>
+                                    <h3 className="text-xs sm:text-base font-semibold text-foreground">
+                                        Students Travelling in this Bus
+                                    </h3>
+                                    <p className="text-[10px] sm:text-xs text-muted mt-0.5">
+                                        {busStudentsData?.totalStudents ?? 0} student{(busStudentsData?.totalStudents ?? 0) === 1 ? '' : 's'} assigned
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowStudentsModal(false)}
+                                className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full hover:bg-background flex items-center justify-center text-muted transition-colors"
+                            >
+                                <i className="fas fa-times text-sm"></i>
+                            </button>
+                        </div>
+
+                        {/* Body */}
+                        {/* <div className="relative flex-1 overflow-hidden"> */}
+                        {/* <div className="relative flex-1 min-h-0 overflow-hidden"> */}
+                        <div className="overflow-auto flex-1 custom-scrollbar">
+
+                            {/* <div className="overflow-auto h-full custom-scrollbar"> */}
+                            {isLoadingBusStudents ? (
+                                <div className="flex flex-col items-center justify-center py-10 gap-2">
+                                    <i className="fas fa-spinner fa-spin text-primary text-xl"></i>
+                                    <p className="text-xs text-muted">Loading students...</p>
+                                </div>
+                            ) : !busStudentsData?.students?.length ? (
+                                <div className="flex flex-col items-center justify-center py-10 gap-2">
+                                    <i className="fas fa-user-slash text-muted text-xl"></i>
+                                    <p className="text-xs sm:text-sm text-muted italic">No students are assigned to this bus.</p>
+                                </div>
+                            ) : (
+                                <table className="w-full text-left border-collapse">
+                                    <thead className="sticky top-0 bg-surface z-10 shadow-sm">
+                                        <tr>
+                                            <th className="px-2.5 sm:px-4 py-2.5 text-[9px] sm:text-xs font-bold text-muted uppercase tracking-wide whitespace-nowrap">Name</th>
+                                            <th className="px-2.5 sm:px-4 py-2.5 text-[9px] sm:text-xs font-bold text-muted uppercase tracking-wide whitespace-nowrap">Class</th>
+                                            <th className="px-2.5 sm:px-4 py-2.5 text-[9px] sm:text-xs font-bold text-muted uppercase tracking-wide whitespace-nowrap">Sec</th>
+                                            <th className="px-2.5 sm:px-4 py-2.5 text-[9px] sm:text-xs font-bold text-muted uppercase tracking-wide whitespace-nowrap">Father</th>
+                                            <th className="px-2.5 sm:px-4 py-2.5 text-[9px] sm:text-xs font-bold text-muted uppercase tracking-wide whitespace-nowrap">Mother</th>
+                                            <th className="px-2.5 sm:px-4 py-2.5 text-[9px] sm:text-xs font-bold text-muted uppercase tracking-wide whitespace-nowrap">Phone</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {busStudentsData?.students?.map((s, i) => (
+                                            <tr
+                                                key={s.studentId}
+                                                className={`border-t border-border/50 hover:bg-primary/5 transition-colors ${i % 2 === 1 ? 'bg-background/40' : ''}`}
+                                            >
+                                                <td className="px-2.5 sm:px-4 py-2.5">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                            <span className="text-primary text-[10px] sm:text-xs font-bold">
+                                                                {s.studentName?.charAt(0)?.toUpperCase() || '?'}
+                                                            </span>
+                                                        </div>
+                                                        <span className="text-[11px] sm:text-sm font-semibold text-foreground whitespace-nowrap">{s.studentName}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-2.5 sm:px-4 py-2.5 whitespace-nowrap">
+                                                    <span className="inline-flex items-center rounded-md bg-primary/10 text-primary px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-semibold">
+                                                        {s.className || '—'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm text-muted whitespace-nowrap">{s.sectionName || '—'}</td>
+                                                <td className="px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm text-muted whitespace-nowrap">{s.fatherName || '—'}</td>
+                                                <td className="px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm text-muted whitespace-nowrap">{s.motherName || '—'}</td>
+                                                <td className="px-2.5 sm:px-4 py-2.5 whitespace-nowrap">
+                                                    <div className="flex flex-col gap-0.5">
+                                                        {s.mobileNumber && (
+                                                            <span className="text-[11px] sm:text-sm text-foreground flex items-center gap-1">
+                                                                <i className="fas fa-phone text-[8px] sm:text-[9px] text-primary"></i>
+                                                                {s.mobileNumber}
+                                                            </span>
+                                                        )}
+                                                        {s.alternateMobile && (
+                                                            <span className="text-[10px] sm:text-xs text-muted flex items-center gap-1">
+                                                                <i className="fas fa-phone text-[8px] sm:text-[9px]"></i>
+                                                                {s.alternateMobile}
+                                                            </span>
+                                                        )}
+                                                        {!s.mobileNumber && !s.alternateMobile && <span className="text-[11px] sm:text-sm text-muted">—</span>}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )
+}
+
         </>
     );
 }

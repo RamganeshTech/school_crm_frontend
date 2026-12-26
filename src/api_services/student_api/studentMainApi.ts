@@ -465,6 +465,48 @@ export const useBulkAssignBusToStudents = () => {
 };
 
 
+interface BusAssignedStudentsResult {
+  busId: string;
+  totalStudents: number;
+  students: StudentRow[];
+}
+
+interface StudentRow {
+  studentId: string;
+  studentName: string;
+  mobileNumber: string | null;
+  alternateMobile: string | null;
+  fatherName: string | null;
+  motherName: string | null;
+  className: string | null;
+  sectionName: string | null;
+}
+
+export const useGetBusAssignedStudents = (busId: string, enabled: boolean) => {
+  const { currentRole } = useAuthData();
+
+  return useQuery({
+    queryKey: ["students", "bus-assigned", busId],
+    queryFn: async () => {
+      checkPermission(currentRole, ["correspondent", "administrator", "accountant"]);
+
+      try {
+        const { data } = await Api.get<ApiResponse>(`/api/student/v1/get/bus-assigned-students/${busId}`);
+
+        if (data.ok) {
+          return data.data as BusAssignedStudentsResult;
+        } else {
+          throw new Error(data.message || "Failed to fetch bus-assigned students");
+        }
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || error.message || "An unexpected error occurred";
+        throw new Error(errorMessage);
+      }
+    },
+    enabled: !!busId && enabled,
+  });
+};
+
 // ==========================================
 // EXPORT STUDENTS (Student Master List)
 // ==========================================

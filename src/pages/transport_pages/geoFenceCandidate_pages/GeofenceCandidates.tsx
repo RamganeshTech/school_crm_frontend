@@ -854,97 +854,9 @@ export default function GeofenceCandidatesPage() {
                 </div>
             </div>
 
-            {/* SIDE MODAL: the one selected candidate, alone */}
-            {/* <SideModal
-                isOpen={detailOpen}
-                onClose={() => { setDetailOpen(false); setSelectedId(null); }}
-                title={selected ? candidateLabel(selected) : "Candidate"}
-                width="w-full sm:w-[480px] md:w-[560px]"
-
-            >
-
-                {!detailLoading && selected && (
-                    <div className="space-y-4">
-
-                        {selected.status === "approved" ? (
-                            <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-3">
-                                <div className="w-9 h-9 rounded-lg bg-success/15 text-success grid place-items-center shrink-0">
-                                    <i className="fas fa-circle-check"></i>
-                                </div>
-                                <div>
-                                    <div className="text-sm font-semibold text-success">Already added as a geofence</div>
-                                    <div className="text-xs text-muted">This {isCorridor ? "route" : "stop"} won't be asked about again.</div>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary-soft p-3">
-                                <div>
-                                    <div className="text-sm font-semibold text-foreground">Not added yet</div>
-                                    <div className="text-xs text-muted">Add this {isCorridor ? "route" : "stop"} as a permanent geofence.</div>
-                                </div>
-                                <Button variant="primary" leftIcon="fas fa-plus" onClick={openAddModal}>
-                                    Add as Geofence
-                                </Button>
-                            </div>
-                        )}
-
-                        <div className="flex items-center gap-2">
-                            <span className={`w-2 h-2 rounded-full ${STATUS_DOT[selected.status]}`}></span>
-                            <span className="text-sm text-muted">{STATUS_LABEL[selected.status]}</span>
-                            <span className="text-xs text-muted">· {selected.occurrenceCount}× seen</span>
-                            <span className="text-xs text-muted capitalize">· {selected.kind === "corridor" ? "Route" : "Stop"}</span>
-                        </div>
-
-                        {isCorridor ? (
-                            latestTripId ? (
-                                <div>
-                                    <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
-                                        Route Travelled Player
-                                    </label>
-                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
-                                        <TripRouteHistoryPlayerMap tripId={latestTripId} schoolId={schoolId!} />
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="text-sm text-muted">No trip linked to this route yet to play back.</div>
-                            )
-                        ) : (
-                            <CandidatePointMap candidate={selected} />
-                        )}
-
-                        <div>
-                            <label className="text-xs font-semibold text-muted uppercase tracking-wide mb-1.5 block">
-                                Linked Daily Logs
-                            </label>
-                            {!selectedDetail || detailLoading ? (
-                                <div className="text-sm text-muted">Loading linked logs…</div>
-                            ) : !selectedDetail.tripIds?.length ? (
-                                <div className="text-sm text-muted">No trips linked yet.</div>
-                            ) : (
-                                <div className="space-y-1.5">
-                                    {selectedDetail.tripIds.map((t) => (
-                                        <button
-                                            key={t._id}
-                                            onClick={() => navigate(`../dailytriplog?trip=${t._id}`)}
-                                            className="w-full flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:bg-background transition-colors cursor-pointer"
-                                        >
-                                            <span className="flex items-center gap-2 font-semibold text-primary">
-                                                <i className="fas fa-file-lines text-xs"></i>
-                                                {t.dailyLogNo}
-                                            </span>
-                                            <i className="fas fa-arrow-up-right-from-square text-[11px] text-muted"></i>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </SideModal> */}
 
 
-
-            {/* SIDE MODAL: the one selected candidate, alone */}
+            {/* SIDE MODAL: the one selected candidate, alone
             <SideModal
                 isOpen={detailOpen}
                 onClose={() => { setDetailOpen(false); setSelectedId(null); }}
@@ -967,7 +879,6 @@ export default function GeofenceCandidatesPage() {
                 {!detailLoading && selected && (
                     <div className="space-y-6">
 
-                        {/* ===== Candidate Information (same pattern as Trip Log Details) ===== */}
                         <div>
                             <Label>Geofence Candidate No</Label>
                             <div className="flex items-center gap-2.5">
@@ -1030,6 +941,140 @@ export default function GeofenceCandidatesPage() {
                             </div>
                         </div>
 
+                        <div>
+                            <Label>Trip Log References</Label>
+                            {!selectedDetail ? (
+                                <div className="text-sm text-muted flex items-center gap-2">
+                                    <i className="fas fa-circle-notch fa-spin text-xs"></i> Loading…
+                                </div>
+                            ) : !selectedDetail.tripIds?.length ? (
+                                <div className="text-sm text-muted">No trips linked yet.</div>
+                            ) : (
+                                <div className="flex flex-wrap gap-2">
+                                    {selectedDetail.tripIds.map((t) => (
+                                        <button key={t._id} type="button" onClick={() => navigate(`../dailytriplog?trip=${t._id}`)} className="cursor-pointer">
+                                            <Badge variant="primary" icon="fas fa-arrow-up-right-from-square" className="hover:bg-primary hover:text-white transition-colors">
+                                                {t.dailyLogNo}
+                                            </Badge>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div>
+                            <Label>{isCorridor ? "Route Travelled Player" : "Location"}</Label>
+                            {isCorridor ? (
+                                latestTripId ? (
+                                    <div className="w-full rounded-xl border border-border overflow-hidden shadow-sm">
+                                        <TripRouteHistoryPlayerMap tripId={latestTripId} schoolId={schoolId!} />
+                                    </div>
+                                ) : (
+                                    <div className="text-sm text-muted flex items-center gap-2">
+                                        <i className="fas fa-circle-info text-xs"></i>
+                                        No trip linked to this route yet to play back.
+                                    </div>
+                                )
+                            ) : (
+                                <CandidatePointMap candidate={selected} />
+                            )}
+                        </div>
+                    </div>
+                )}
+            </SideModal> */}
+
+
+            {/* SIDE MODAL: the one selected candidate, alone */}
+            <SideModal
+                isOpen={detailOpen}
+                onClose={() => { setDetailOpen(false); setSelectedId(null); }}
+                title={selected ? candidateLabel(selected) : "Candidate"}
+                width="w-full sm:w-[520px] md:w-[620px]"
+                actions={
+                    selected && selected.status !== "approved" ? (
+                        <Button variant="primary" leftIcon="fas fa-plus" onClick={openAddModal}>
+                            Add as Geofence
+                        </Button>
+                    ) : null
+                }
+            >
+                {detailLoading && (
+                    <div className="flex items-center justify-center py-10 text-muted text-sm gap-2">
+                        <i className="fas fa-circle-notch fa-spin"></i> Loading…
+                    </div>
+                )}
+
+                {!detailLoading && selected && (
+                    <div className="space-y-6">
+
+                        {/* ===== Candidate Information — single outer border, 3-per-row grid, no heading ===== */}
+                        <div className="rounded-xl">
+                            <div className="flex items-center gap-2 text-base font-semibold text-foreground pb-3 mb-4 border-b border-border">
+                                <i className={`fas ${selected.kind === "corridor" ? "fa-route" : "fa-location-dot"} text-primary`}></i>
+                                {selected.kind === "corridor" ? "Route" : "Place"} Information
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-4">
+                                <div>
+                                    <Label>Geofence Candidate No</Label>
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                            <i className="fas fa-hashtag text-primary text-xs"></i>
+                                        </div>
+                                        <p className="font-medium text-foreground leading-tight text-sm">
+                                            {selected.geoFenceCandidateNo || "Not generated"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <Label>Kind</Label>
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                            <i className={`fas ${selected.kind === "corridor" ? "fa-route" : "fa-location-dot"} text-primary text-xs`}></i>
+                                        </div>
+                                        <p className="font-medium text-foreground leading-tight text-sm">
+                                            {selected.kind === "corridor" ? "Route" : "Place"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <Label>Status</Label>
+                                    <Badge
+                                        variant={selected.status === "approved" ? "success" : selected.status === "rejected" ? "danger" : "warning"}
+                                        icon={selected.status === "approved" ? "fas fa-circle-check" : selected.status === "rejected" ? "fas fa-circle-xmark" : "fas fa-clock"}
+                                    >
+                                        {STATUS_LABEL[selected.status]}
+                                    </Badge>
+                                </div>
+
+                                <div>
+                                    <Label>Times Detected</Label>
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                            <i className="fas fa-rotate text-primary text-xs"></i>
+                                        </div>
+                                        <p className="font-medium text-foreground leading-tight text-sm">
+                                            {selected.occurrenceCount} time{selected.occurrenceCount === 1 ? "" : "s"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <Label>Linked Logs</Label>
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                            <i className="fas fa-file-lines text-primary text-xs"></i>
+                                        </div>
+                                        <p className="font-medium text-foreground leading-tight text-sm">
+                                            {selectedDetail?.tripIds?.length ?? 0}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         {/* ===== Linked Daily Logs ===== */}
                         <div>
                             <Label>Trip Log References</Label>
@@ -1073,6 +1118,7 @@ export default function GeofenceCandidatesPage() {
                     </div>
                 )}
             </SideModal>
+
             {/* ADD AS GEOFENCE — sits above the SideModal */}
             {showAddModal && selected && (
                 <div className="fixed inset-0 bg-black/40 z-[10000] flex items-center justify-center p-4" onClick={() => setShowAddModal(false)}>
