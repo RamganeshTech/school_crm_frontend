@@ -251,9 +251,27 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
 
 
                             <div className="bg-surface/50 p-3 sm:p-5 rounded-xl border border-border/50 space-y-5">
-                                <h4 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center gap-2">
+                               {/* <h4 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center gap-2">
                                     <i className="fas fa-route text-muted"></i> Trip Information
-                                </h4>
+                                </h4> */}
+
+                                <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+                                    <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                                        <i className="fas fa-route text-muted"></i> Trip Information
+                                    </h4>
+                                    {resolvedBusId && (
+                                        <Button
+                                            type="button"
+                                            onClick={() => setShowStudentsModal(true)}
+                                            leftIcon="fas fa-user-graduate"
+                                        >
+                                            Show Students List
+                                            <span className="inline-flex items-center ml-2 justify-center rounded-full bg-surface text-primary px-2 py-0.5 text-[11px] font-bold">
+                                                {busStudentsData?.totalStudents ?? 0}
+                                            </span>
+                                        </Button>
+                                    )}
+                                </div>
 
                                 {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5"> */}
                                 <div className={`grid grid-cols-1 gap-x-6 gap-y-5 ${isEditMode ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
@@ -472,13 +490,12 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                 </div>
 
                                 {/* Students travelling in this bus */}
-                                {resolvedBusId && (
+                                {/* {resolvedBusId && (
                                     <div className="mt-2">
                                         <Button
                                             type="button"
                                             onClick={() => setShowStudentsModal(true)}
                                             leftIcon='fas fa-user-graduate'
-                                        // className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-foreground hover:bg-surface transition-colors"
                                         >
                                             <i className="fas fa-user-graduate text-primary text-xs"></i>
                                             Show Students List
@@ -487,7 +504,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                                             </span>
                                         </Button>
                                     </div>
-                                )}
+                                )} */}
 
                                 {/* Notes */}
                                 <div className="mt-4">
@@ -732,7 +749,7 @@ export default function DailyTripLogModal({ isOpen, onClose, logData, logId, tri
                     </div>
                 </div>
             )
-}
+            }
 
         </>
     );
