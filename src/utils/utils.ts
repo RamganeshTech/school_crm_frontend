@@ -35,6 +35,7 @@ export type DateFormatVariant =
   | 'iso'           // yyyy-mm-dd (useful for inputs)
   | 'long'          // Month DD, YYYY (e.g., May 16, 2026)
   | 'long-datetime'
+  | 'month-year'
   | 'full';         // Day, Month DD, YYYY (e.g., Saturday, May 16, 2026)
 
 export interface FormatDateOptions {
@@ -110,6 +111,13 @@ export const formatDate = (
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
       }).format(date);
 
+    // --- ADD THIS CASE BLOCK ---
+    case 'month-year':
+      // E.g., Dec 2026
+      return new Intl.DateTimeFormat('en-IN', {
+        month: 'short', year: 'numeric'
+      }).format(date);
+
     case 'date':
     default:
       return `${day}/${month}/${year}`;
@@ -118,13 +126,13 @@ export const formatDate = (
 
 
 export const formatTime12Hour = (time24: string) => {
-    if (!time24) return '';
-    const [hourString, minute] = time24.split(':');
-    const hour = parseInt(hourString, 10);
-    const ampm = hour >= 12 ? 'PM' : 'AM';
-    const hour12 = hour % 12 || 12;
-    // Optional: add .toString().padStart(2, '0') to hour12 if you want "09:03 PM" instead of "9:03 PM"
-    return `${hour12}:${minute} ${ampm}`;
+  if (!time24) return '';
+  const [hourString, minute] = time24.split(':');
+  const hour = parseInt(hourString, 10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12;
+  // Optional: add .toString().padStart(2, '0') to hour12 if you want "09:03 PM" instead of "9:03 PM"
+  return `${hour12}:${minute} ${ampm}`;
 };
 
 // 1. Default (Date Only)
@@ -154,7 +162,7 @@ export const formatTime12Hour = (time24: string) => {
 
 // Converts "2026-06-03" to "03/06/2026" safely for display
 export const displayFormat = (dateStr: string) => {
-    if (!dateStr) return '';
-    const [year, month, day] = dateStr.split('-');
-    return `${day}/${month}/${year}`;
+  if (!dateStr) return '';
+  const [year, month, day] = dateStr.split('-');
+  return `${day}/${month}/${year}`;
 };

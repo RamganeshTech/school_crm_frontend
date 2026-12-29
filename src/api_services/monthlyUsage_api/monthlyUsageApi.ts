@@ -53,13 +53,25 @@ interface GetMongoLiveCostShareResponse extends BaseResponse {
   data: MongoLiveCostShareData;
 }
 
+// export interface Ec2LiveCostShareData {
+//   schoolId: string;
+//   costPerHourINR: number;
+//   totalEc2Bill: number;
+//   totalSchools: number;
+//   studentCount: number;
+//   costShare: number;
+// }
+
 export interface Ec2LiveCostShareData {
   schoolId: string;
+  instanceType: string;
+  costPerHourUSD: number;
   costPerHourINR: number;
   totalEc2Bill: number;
   totalSchools: number;
   studentCount: number;
   costShare: number;
+  availableInstanceTypes: string[];
 }
 
 interface GetEc2LiveCostShareResponse extends BaseResponse {
@@ -95,9 +107,27 @@ export const useGetMonthlyUsage = (schoolId: string | undefined, month: string |
 };
 
 
+// interface OrgWideCostSummaryData {
+//   month: string;
+//   version: "free" | "paid";
+//   usdToInr: number;
+//   totalSchools: number;
+//   totalStudents: number;
+//   s3CostINR: number;
+//   aiCostINR: number;
+//   mongoCostINR: number;
+//   ec2CostINR: number;
+//   grandTotalINR: number;
+//   breakdown: {
+//     s3: { storageGB: number; uploads: number; downloads: number };
+//     ai: { calls: number; promptTokens: number; completionTokens: number };
+//   };
+// }
+
 interface OrgWideCostSummaryData {
   month: string;
   version: "free" | "paid";
+  instanceType: string;
   usdToInr: number;
   totalSchools: number;
   totalStudents: number;
@@ -110,6 +140,7 @@ interface OrgWideCostSummaryData {
     s3: { storageGB: number; uploads: number; downloads: number };
     ai: { calls: number; promptTokens: number; completionTokens: number };
   };
+  availableInstanceTypes: string[];
 }
 
 interface GetOrgWideCostSummaryResponse extends BaseResponse {
@@ -117,17 +148,47 @@ interface GetOrgWideCostSummaryResponse extends BaseResponse {
 }
 
 
+// // --- Hook 2: Get Org-Wide Cost Summary (All Schools, For a Month) ---
+// export const useGetOrgWideCostSummary = (month: string | undefined, version: "free" | "paid" = "free") => {
+//   const { currentRole } = useAuthData();
+//   return useQuery({
+//     queryKey: ['orgWideCostSummary', month, version],
+//     queryFn: async () => {
+//       try {
+//         checkPermission(currentRole, ["correspondent"]);
+
+//         const { data } = await Api.get<GetOrgWideCostSummaryResponse>(
+//           `/api/performace-measurement/monthly-usage/get-all-school?month=${month}&version=${version}`
+//         );
+
+//         if (data.ok) {
+//           return data.data;
+//         } else {
+//           throw new Error(data.message || 'Failed to fetch org-wide cost summary');
+//         }
+//       } catch (error: any) {
+//         const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+//         throw new Error(errorMessage);
+//       }
+//     },
+//     enabled: !!month,
+//     refetchOnWindowFocus: false,
+//   });
+// };
+
+
 // --- Hook 2: Get Org-Wide Cost Summary (All Schools, For a Month) ---
-export const useGetOrgWideCostSummary = (month: string | undefined, version: "free" | "paid" = "free") => {
+export const useGetOrgWideCostSummary = (month: string | undefined, version: "free" | "paid" = "free", instanceType?: string) => {
   const { currentRole } = useAuthData();
   return useQuery({
-    queryKey: ['orgWideCostSummary', month, version],
+    queryKey: ['orgWideCostSummary', month, version, instanceType],
     queryFn: async () => {
       try {
         checkPermission(currentRole, ["correspondent"]);
 
+        const instanceTypeQuery = instanceType ? `&instanceType=${instanceType}` : '';
         const { data } = await Api.get<GetOrgWideCostSummaryResponse>(
-          `/api/performace-measurement/monthly-usage/get-all-school?month=${month}&version=${version}`
+          `/api/performace-measurement/monthly-usage/get-all-school?month=${month}&version=${version}${instanceTypeQuery}`
         );
 
         if (data.ok) {
@@ -185,30 +246,70 @@ interface SchoolWiseCostItem {
   totalCostINR: number;
 }
 
+// interface AllSchoolsCostSummaryData {
+//   month: string;
+//   version: "free" | "paid";
+//   usdToInr: number;
+//   totalSchools: number;
+//   totalStudents: number;
+//   schools: SchoolWiseCostItem[];
+// }
+
 interface AllSchoolsCostSummaryData {
   month: string;
   version: "free" | "paid";
+  instanceType: string;
   usdToInr: number;
   totalSchools: number;
   totalStudents: number;
   schools: SchoolWiseCostItem[];
+  availableInstanceTypes: string[];
 }
 
 interface GetAllSchoolsCostSummaryResponse extends BaseResponse {
   data: AllSchoolsCostSummaryData;
 }
 
+// // --- Hook 3: Get School-Wise Cost Summary (All Schools, For a Month) ---
+// export const useGetAllSchoolsCostSummary = (month: string | undefined, version: "free" | "paid" = "free") => {
+//   const { currentRole } = useAuthData();
+//   return useQuery({
+//     queryKey: ['allSchoolsCostSummary', month, version],
+//     queryFn: async () => {
+//       try {
+//         checkPermission(currentRole, ["correspondent"]);
+
+//         const { data } = await Api.get<GetAllSchoolsCostSummaryResponse>(
+//           `/api/performace-measurement/monthly-usage/get-all-schools-cost?month=${month}&version=${version}`
+//         );
+
+//         if (data.ok) {
+//           return data.data;
+//         } else {
+//           throw new Error(data.message || 'Failed to fetch school-wise cost summary');
+//         }
+//       } catch (error: any) {
+//         const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+//         throw new Error(errorMessage);
+//       }
+//     },
+//     enabled: !!month,
+//     refetchOnWindowFocus: false,
+//   });
+// };
+
 // --- Hook 3: Get School-Wise Cost Summary (All Schools, For a Month) ---
-export const useGetAllSchoolsCostSummary = (month: string | undefined, version: "free" | "paid" = "free") => {
+export const useGetAllSchoolsCostSummary = (month: string | undefined, version: "free" | "paid" = "free", instanceType?: string) => {
   const { currentRole } = useAuthData();
   return useQuery({
-    queryKey: ['allSchoolsCostSummary', month, version],
+    queryKey: ['allSchoolsCostSummary', month, version, instanceType],
     queryFn: async () => {
       try {
         checkPermission(currentRole, ["correspondent"]);
 
+        const instanceTypeQuery = instanceType ? `&instanceType=${instanceType}` : '';
         const { data } = await Api.get<GetAllSchoolsCostSummaryResponse>(
-          `/api/performace-measurement/monthly-usage/get-all-schools-cost?month=${month}&version=${version}`
+          `/api/performace-measurement/monthly-usage/get-all-schools-cost?month=${month}&version=${version}${instanceTypeQuery}`
         );
 
         if (data.ok) {
@@ -226,17 +327,48 @@ export const useGetAllSchoolsCostSummary = (month: string | undefined, version: 
   });
 };
 
+// // --- Hook 3: Get Live EC2 Cost Share ---
+// export const useGetLiveEc2CostShare = (schoolId: string | undefined) => {
+//   const { currentRole } = useAuthData();
+//   return useQuery({
+//     queryKey: ['liveEc2CostShare', schoolId],
+//     queryFn: async () => {
+//       try {
+//         checkPermission(currentRole, ["correspondent"]);
+
+//         const { data } = await Api.get<GetEc2LiveCostShareResponse>(
+//           `/api/performace-measurement/monthly-usage/ec2-cost?schoolId=${schoolId}`
+//         );
+
+//         if (data.ok) {
+//           return data.data;
+//         } else {
+//           throw new Error(data.message || 'Failed to fetch ec2 cost share');
+//         }
+//       } catch (error: any) {
+//         const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+//         throw new Error(errorMessage);
+//       }
+//     },
+//     enabled: !!schoolId,
+//     refetchOnWindowFocus: false,
+
+//   });
+// };
+
+
 // --- Hook 3: Get Live EC2 Cost Share ---
-export const useGetLiveEc2CostShare = (schoolId: string | undefined) => {
+export const useGetLiveEc2CostShare = (schoolId: string | undefined, instanceType?: string) => {
   const { currentRole } = useAuthData();
   return useQuery({
-    queryKey: ['liveEc2CostShare', schoolId],
+    queryKey: ['liveEc2CostShare', schoolId, instanceType],
     queryFn: async () => {
       try {
         checkPermission(currentRole, ["correspondent"]);
 
+        const instanceTypeQuery = instanceType ? `&instanceType=${instanceType}` : '';
         const { data } = await Api.get<GetEc2LiveCostShareResponse>(
-          `/api/performace-measurement/monthly-usage/ec2-cost?schoolId=${schoolId}`
+          `/api/performace-measurement/monthly-usage/ec2-cost?schoolId=${schoolId}${instanceTypeQuery}`
         );
 
         if (data.ok) {

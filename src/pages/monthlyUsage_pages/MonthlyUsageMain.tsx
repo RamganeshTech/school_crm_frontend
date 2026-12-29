@@ -1,46 +1,84 @@
+// import { useState } from 'react';
+// import { useLocation, Outlet } from 'react-router-dom';
+// // import { useGetAllSchools } from '../../api_services/schoolConfig_api/schoolapi';
+// import { useGetOrgWideCostSummary } from '../../api_services/monthlyUsage_api/monthlyUsageApi';
+// // import { SearchSelect } from '../../shared/ui/SearchSelect';
+// import MonthlySchoolCostList from './MonthlySchoolCostList';
+
 import { useState } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
 // import { useGetAllSchools } from '../../api_services/schoolConfig_api/schoolapi';
 import { useGetOrgWideCostSummary } from '../../api_services/monthlyUsage_api/monthlyUsageApi';
-// import { SearchSelect } from '../../shared/ui/SearchSelect';
+import { SearchSelect } from '../../shared/ui/SearchSelect';
 import MonthlySchoolCostList from './MonthlySchoolCostList';
+
+// // Fallback list, used only until the API responds with availableInstanceTypes
+// // (keep this in sync with EC2_INSTANCE_RATES on the backend).
+// const EC2_INSTANCE_TYPE_OPTIONS = [
+//     { value: 't3.small', label: 't3.small' },
+//     { value: 't3.medium', label: 't3.medium' },
+//     { value: 't3.large', label: 't3.large' },
+//     { value: 't3.xlarge', label: 't3.xlarge' },
+//     { value: 'm5.large', label: 'm5.large' },
+//     { value: 'm5.xlarge', label: 'm5.xlarge' },
+// ];
+
+// USD on-demand rate per instance type — keep this in sync with
+// EC2_INSTANCE_RATES on the backend. Used only to build the ₹/hr labels
+// shown in the dropdown; the actual billed rate always comes from the API.
+const EC2_INSTANCE_USD_RATES: Record<string, number> = {
+    't3.small': 0.0259,
+    't3.medium': 0.0416,
+    't3.large': 0.0832,
+    't3.xlarge': 0.1664,
+    'm5.large': 0.0960,
+    'm5.xlarge': 0.1920,
+};
+
+
+
 
 const getCurrentMonth = () => new Date().toISOString().slice(0, 7);
 
 const MonthlyUsageMain = () => {
     const location = useLocation();
-    // const navigate = useNavigate();
+
+    // const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonth());
+    // const [version, setVersion] = useState<"free" | "paid">("free");
+
+    // const { data: summary, isLoading: summaryLoading } = useGetOrgWideCostSummary(selectedMonth, version);
 
     const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonth());
     const [version, setVersion] = useState<"free" | "paid">("free");
-    // const [schoolPickerId, setSchoolPickerId] = useState<string>('');
+    const [instanceType, setInstanceType] = useState<string>('t3.small');
 
-    // const { data: schools } = useGetAllSchools();
-    const { data: summary, isLoading: summaryLoading } = useGetOrgWideCostSummary(selectedMonth, version);
+    const { data: summary, isLoading: summaryLoading } = useGetOrgWideCostSummary(selectedMonth, version, instanceType);
 
-    // const goToSchool = (schoolId: string) => {
-    //     if (!schoolId) return;
-    //     navigate(`${location.pathname}/single?schoolId=${schoolId}`);
-    // };
+    // const instanceTypeOptions = (summary?.availableInstanceTypes ?? EC2_INSTANCE_TYPE_OPTIONS.map(o => o.value))
+    //     .map(v => ({ value: v, label: v }));
+
+    // summary.usdToInr is the live rate already returned by the org-wide
+    // endpoint, so no re-derivation needed here (unlike the school page,
+    // which only gets the rate for its one selected instance type).
+    const liveUsdToInr = summary?.usdToInr ?? 91.98;
+
+    const instanceTypeOptions = (summary?.availableInstanceTypes ?? Object.keys(EC2_INSTANCE_USD_RATES))
+        .map(v => {
+            const usdRate = EC2_INSTANCE_USD_RATES[v];
+            const inrLabel = usdRate ? `₹${(usdRate * liveUsdToInr).toFixed(2)}/hr` : '';
+            return { value: v, label: inrLabel ? `${v} — ${inrLabel}` : v };
+        });
+
 
     // --- Drill-down view: render nested route when on a "single" school page ---
     if (location.pathname.includes('single')) {
         return (
-            // <div className="w-full max-w-full h-full overflow-y-auto mx-auto p-2 space-y-4">
-            //     <button
-            //         onClick={() => navigate(-1)}
-            //         className="inline-flex items-center gap-2 text-xs font-medium text-muted hover:text-foreground transition-colors"
-            //     >
-            //         <i className="fas fa-arrow-left text-[11px]"></i>
-            //         Back to all schools
-            //     </button>
             <Outlet />
-            // </div>
         );
     }
 
     return (
-        <div className="w-full max-w-full h-full overflow-y-auto mx-auto p-2 sm:p-4 space-y-5 sm:space-y-6">
+        <div className="w-full max-w-full h-full overflow-y-auto mx-auto p-2 space-y-5">
 
             {/* Header */}
             <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
@@ -54,8 +92,7 @@ const MonthlyUsageMain = () => {
                     </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
-                    {/* Mongo tier toggle */}
+                {/* <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
                     <div className="flex items-center rounded-md border border-border bg-surface p-1 text-xs font-medium shrink-0">
                         <button
                             onClick={() => setVersion("free")}
@@ -72,6 +109,42 @@ const MonthlyUsageMain = () => {
                             Paid (M10)
                         </button>
                     </div>
+
+                    <input
+                        type="month"
+                        value={selectedMonth}
+                        onChange={(e) => setSelectedMonth(e.target.value)}
+                        className="w-full sm:w-44 px-3 py-2 rounded-md border border-border bg-surface text-foreground text-sm focus:outline-none focus:border-primary"
+                    />
+                </div> */}
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+                    {/* Mongo tier toggle */}
+                    <div className="flex items-center rounded-md border border-border bg-surface p-1 text-xs font-medium shrink-0">
+                        <button
+                            onClick={() => setVersion("free")}
+                            className={`px-3 cursor-pointer py-1.5 rounded-sm flex items-center gap-1.5 transition-colors ${version === "free" ? "bg-primary-soft text-primary" : "text-muted hover:text-foreground"}`}
+                        >
+                            <i className="fas fa-seedling text-[10px]"></i>
+                            Free
+                        </button>
+                        <button
+                            onClick={() => setVersion("paid")}
+                            className={`px-3 cursor-pointer py-1.5 rounded-sm flex items-center gap-1.5 transition-colors ${version === "paid" ? "bg-primary-soft text-primary" : "text-muted hover:text-foreground"}`}
+                        >
+                            <i className="fas fa-credit-card text-[10px]"></i>
+                            Paid (M10)
+                        </button>
+                    </div>
+
+                    {/* EC2 instance type select */}
+                    <SearchSelect
+                        value={instanceType}
+                        onChange={(val) => setInstanceType(String(val.value))}
+                        options={instanceTypeOptions}
+                        placeholder="EC2 instance type"
+                    // className="w-full sm:w-40"
+                    />
 
                     <input
                         type="month"
@@ -201,9 +274,14 @@ const MonthlyUsageMain = () => {
                                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary-soft flex items-center justify-center shrink-0">
                                     <i className="fas fa-server text-primary text-xs sm:text-sm"></i>
                                 </div>
-                                <div>
+                                {/* <div>
                                     <h2 className="text-xs sm:text-sm font-semibold text-foreground">Compute</h2>
                                     <p className="text-[10px] sm:text-[11px]  font-semibold text-muted">EC2 · t3.small</p>
+                                </div> */}
+
+                                <div>
+                                    <h2 className="text-xs sm:text-sm font-semibold text-foreground">Compute</h2>
+                                    <p className="text-[10px] sm:text-[11px]  font-semibold text-muted">EC2 · {summary?.instanceType ?? instanceType}</p>
                                 </div>
                             </div>
                             {/* <div className="flex items-center text-[11px] text-muted mb-3">
@@ -231,7 +309,7 @@ const MonthlyUsageMain = () => {
                                 <h3 className="text-sm sm:text-base font-semibold text-foreground">Grand Total</h3>
                                 <p className="text-[11px] sm:text-xs text-muted font-semibold flex items-center gap-1.5">
                                     {/* <i className="fas fa-indian-rupee-sign text-[10px]"></i> */}
-                                    $1 = ₹{summary?.usdToInr?.toFixed(2) ?? '—'} 
+                                    $1 = ₹{summary?.usdToInr?.toFixed(2) ?? '—'}
                                     {/* · {selectedMonth} */}
                                 </p>
                             </div>
@@ -245,7 +323,8 @@ const MonthlyUsageMain = () => {
             }
 
             {/* Per-school drill-down */}
-            <MonthlySchoolCostList month={selectedMonth} version={version} />
+            {/* <MonthlySchoolCostList month={selectedMonth} version={version} /> */}
+            <MonthlySchoolCostList month={selectedMonth} version={version} instanceType={instanceType} />
         </div >
     );
 };

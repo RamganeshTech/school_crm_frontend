@@ -1,16 +1,29 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetAllSchoolsCostSummary } from '../../api_services/monthlyUsage_api/monthlyUsageApi';
 
+// interface MonthlySchoolCostListProps {
+//     month: string;
+//     version: "free" | "paid";
+// }
+
+// const MonthlySchoolCostList = ({ month, version }: MonthlySchoolCostListProps) => {
+//     const location = useLocation();
+//     const navigate = useNavigate();
+
+//     const { data, isLoading } = useGetAllSchoolsCostSummary(month, version);
+
+
 interface MonthlySchoolCostListProps {
     month: string;
     version: "free" | "paid";
+    instanceType: string;
 }
 
-const MonthlySchoolCostList = ({ month, version }: MonthlySchoolCostListProps) => {
+const MonthlySchoolCostList = ({ month, version, instanceType }: MonthlySchoolCostListProps) => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { data, isLoading } = useGetAllSchoolsCostSummary(month, version);
+    const { data, isLoading } = useGetAllSchoolsCostSummary(month, version, instanceType);
 
     const goToSchool = (schoolId: string) => {
         navigate(`${location.pathname}/single?schoolId=${schoolId}`);
@@ -44,19 +57,19 @@ const MonthlySchoolCostList = ({ month, version }: MonthlySchoolCostListProps) =
                     <div className="hidden sm:block rounded-lg border border-border/70 overflow-hidden">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="bg-background/40 text-left text-[11px] text-muted uppercase tracking-wide">
-                                    <th className="px-3.5 py-2.5 font-medium w-14">S.No</th>
-                                    <th className="px-3.5 py-2.5 font-medium">School</th>
-                                    <th className="px-3.5 py-2.5 font-medium text-right">Total Cost</th>
-                                    <th className="px-3.5 py-2.5 font-medium text-right w-28">Action</th>
+                                <tr className="bg-background/40 border-b border-border text-left text-[11px] text-muted uppercase tracking-wide">
+                                    <th className="px-3.5 py-2.5 text-foreground font-medium w-14">S.No</th>
+                                    <th className="px-3.5 py-2.5 text-foreground font-medium">School</th>
+                                    <th className="px-3.5 py-2.5 text-foreground font-medium text-right">Total Cost</th>
+                                    <th className="px-3.5 py-2.5 text-foreground font-medium text-right w-28">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border/70">
                                 {data.schools.map((school, idx) => (
                                     <tr key={school.schoolId} className="hover:bg-background/30 transition-colors">
-                                        <td className="px-3.5 py-2.5 text-muted">{idx + 1}</td>
+                                        <td className="px-3.5 py-2.5 text-muted font-medium">{idx + 1}</td>
                                         <td className="px-3.5 py-2.5 text-foreground font-medium">{school.schoolName}</td>
-                                        <td className="px-3.5 py-2.5 text-right font-mono text-foreground">
+                                        <td className="px-3.5 py-2.5 text-right font-medium text-foreground">
                                             ₹{school.totalCostINR.toFixed(2)}
                                         </td>
                                         <td className="px-3.5 py-2.5 text-right">
