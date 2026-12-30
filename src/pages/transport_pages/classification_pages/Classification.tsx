@@ -5,6 +5,7 @@ import { Card, CardContent } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { useAuthData } from '../../../hooks/useAuthData';
 import { useAnswerClassification, useDeleteClassification, useGetAllClassifications } from '../../../api_services/transport_api/classificationApi';
+import { useNavigate } from 'react-router-dom';
 
 /* ------------------------------------------------------------------ */
 /* Types — mirror the backend ClassificationModel, adapted for the    */
@@ -218,6 +219,7 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
     isDeleting,
 }) => {
     const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+    const navigate = useNavigate(); // react-router-dom
     const [selectedTypeId, setSelectedTypeId] = useState<string | null>(null);
     const [note, setNote] = useState('');
     const [remember, setRemember] = useState(false);
@@ -277,8 +279,7 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
         <Card className={`border-l-4 ${severityStyle.border}`}>
             <CardContent className="p-4 sm:p-5">
                 {/* top meta row */}
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                    {/* <span className="font-mono text-[11px] text-foreground/70">{question._id}</span> */}
+                {/* <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${severityStyle.pill}`}>
                         {severityStyle.label}
                     </span>
@@ -298,6 +299,46 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                             <i className="fas fa-wand-magic-sparkles mr-1" />
                             AI drafted
                         </span>
+                    )}
+                </div> */}
+
+                {/* top meta row */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {/* <span className="font-mono text-[11px] text-foreground/70">{question._id}</span> */}
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${severityStyle.pill}`}>
+                            {severityStyle.label}
+                        </span>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusStyle.pill}`}>
+                            {statusStyle.label}
+                        </span>
+                        <span className="rounded-full bg-sub-header px-2 py-0.5 text-[11px] font-medium text-muted">
+                            {formatCategory(question.category)}
+                        </span>
+                        {typeof question.misuseScore === 'number' && (
+                            <span className="rounded-full bg-sub-header px-2 py-0.5 text-[11px] font-medium text-muted">
+                                Score {question.misuseScore}
+                            </span>
+                        )}
+                        {question.generatedBy === 'ai' && (
+                            <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
+                                <i className="fas fa-wand-magic-sparkles mr-1" />
+                                AI drafted
+                            </span>
+                        )}
+                    </div>
+
+                    {question.refModel === 'GeofenceCandidateModel' && question.refId && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            leftIcon="fas fa-map-location-dot"
+                            className="ml-auto shrink-0"
+                            onClick={() => navigate(`/transport/geofence-candidates?id=${question.refId}`)}
+                        >
+                            Review unlisted stop / route
+                        </Button>
                     )}
                 </div>
 
@@ -340,6 +381,24 @@ const ClassificationCard: React.FC<ClassificationCardProps> = ({
                         </ul>
                     </div>
                 )}
+
+                {/* geofence candidate shortcut — only for this refModel */}
+                {/* {question.refModel === 'GeofenceCandidateModel' && question.refId && (
+                    <div className="mt-3 flex justify-end">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            leftIcon="fas fa-map-location-dot"
+                            onClick={() =>
+                                navigate(`../geofence-candidate?id=${question.refId}`)
+                            }
+                        >
+                            Review unlisted stop / route
+                        </Button>
+                    </div>
+                )} */}
+
 
                 {/* ---------------- resolved view ---------------- */}
                 {status === 'resolved' || status === 'voided' ? (
